@@ -2,7 +2,7 @@ import {
   Bookmark,
   ChevronDown,
   ChevronRight,
-  Cloud,
+  Database,
   Layers3,
   Plus,
   ShieldCheck,
@@ -17,7 +17,7 @@ const benefits = [
   { label: "Lightning Fast Search", icon: Zap },
   { label: "Smart Collections", icon: Layers3 },
   { label: "Privacy First", icon: ShieldCheck },
-  { label: "Available Everywhere", icon: Cloud },
+  { label: "Local SQLite Library", icon: Database },
 ];
 
 export function RightRail({ collections, tags }) {

@@ -1,0 +1,30 @@
+export function runMigrations(sqlite) {
+  sqlite.exec(`
+    CREATE TABLE IF NOT EXISTS bookmarks (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      url TEXT NOT NULL,
+      collection TEXT NOT NULL,
+      preview TEXT NOT NULL DEFAULT 'default',
+      is_favorite INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS bookmark_tags (
+      bookmark_id TEXT NOT NULL,
+      tag TEXT NOT NULL,
+      PRIMARY KEY (bookmark_id, tag),
+      FOREIGN KEY (bookmark_id) REFERENCES bookmarks(id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_bookmarks_collection
+      ON bookmarks(collection);
+
+    CREATE INDEX IF NOT EXISTS idx_bookmarks_favorite
+      ON bookmarks(is_favorite);
+
+    CREATE INDEX IF NOT EXISTS idx_bookmark_tags_tag
+      ON bookmark_tags(tag);
+  `);
+}

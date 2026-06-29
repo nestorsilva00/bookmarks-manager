@@ -947,6 +947,27 @@ button {
   font-size: 13px;
 }
 
+.app-status {
+  display: grid;
+  align-content: center;
+  min-height: 420px;
+  padding: 32px;
+  border: 1px dashed #cbd5e5;
+  border-radius: 12px;
+  background: rgba(249, 251, 255, 0.72);
+  color: #5f6b82;
+}
+
+.app-status h2 {
+  margin: 0 0 8px;
+  color: #202739;
+  font-size: 20px;
+}
+
+.app-status p {
+  margin: 0;
+}
+
 .empty-state {
   display: grid;
   place-items: center;
