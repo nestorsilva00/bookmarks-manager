@@ -62,6 +62,14 @@ export function createBookmarkRepository(db: Database): BookmarkRepository {
       return db.select({ id: bookmarks.id }).from(bookmarks).all().length;
     },
 
+    countByCollection(collection) {
+      return db
+        .select({ id: bookmarks.id })
+        .from(bookmarks)
+        .where(eq(bookmarks.collection, collection))
+        .all().length;
+    },
+
     list({ query }: BookmarkListOptions = {}) {
       const normalizedQuery = query?.trim();
       const whereClause = normalizedQuery
@@ -126,6 +134,24 @@ export function createBookmarkRepository(db: Database): BookmarkRepository {
       }
 
       return this.findById(bookmark.id);
+    },
+
+    reassignCollection(currentName, nextName) {
+      const movedBookmarkCount = this.countByCollection(currentName);
+
+      if (movedBookmarkCount === 0) {
+        return 0;
+      }
+
+      db.update(bookmarks)
+        .set({
+          collection: nextName,
+          updatedAt: new Date().toISOString(),
+        })
+        .where(eq(bookmarks.collection, currentName))
+        .run();
+
+      return movedBookmarkCount;
     },
 
     setFavorite(id: string, isFavorite: boolean) {

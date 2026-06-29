@@ -6,17 +6,26 @@ import {
 } from "./bookmarkMetadata.js";
 import type {
   Bookmark,
+  DeleteCollectionResult,
   BookmarkLibrary,
   BookmarkRepository,
   BookmarkService,
   Collection,
+  CollectionRepository,
+  CreateCollectionInput,
   CreateBookmarkInput,
   FilterTag,
   NavigationItem,
+  StoredCollection,
+  UpdateCollectionInput,
 } from "./types.js";
 
-function buildCollections(bookmarks: Bookmark[]): Collection[] {
+function buildCollections(
+  bookmarks: Bookmark[],
+  storedCollections: StoredCollection[],
+): Collection[] {
   const collectionCounts = new Map<string, number>();
+  const orderedCollectionNames = storedCollections.map((collection) => collection.name);
 
   for (const bookmark of bookmarks) {
     collectionCounts.set(
@@ -25,9 +34,15 @@ function buildCollections(bookmarks: Bookmark[]): Collection[] {
     );
   }
 
-  return [...collectionCounts.entries()].map(([name, count], index) => ({
+  for (const collectionName of collectionCounts.keys()) {
+    if (!orderedCollectionNames.includes(collectionName)) {
+      orderedCollectionNames.push(collectionName);
+    }
+  }
+
+  return orderedCollectionNames.map((name, index) => ({
     name,
-    count,
+    count: collectionCounts.get(name) ?? 0,
     color: getCollectionColor(name, index),
   }));
 }
@@ -68,30 +83,44 @@ function buildFilterTags(bookmarks: Bookmark[]): FilterTag[] {
 }
 
 interface CreateBookmarkServiceOptions {
-  repository: BookmarkRepository;
+  bookmarkRepository: BookmarkRepository;
+  collectionRepository: CollectionRepository;
 }
 
 type ServiceError = Error & {
   statusCode?: number;
 };
 
+const defaultCollectionName = "Read Later";
+
 export function createBookmarkService({
-  repository,
+  bookmarkRepository,
+  collectionRepository,
 }: CreateBookmarkServiceOptions): BookmarkService {
+  function getCanonicalCollectionName(requestedName: string) {
+    const normalizedName = requestedName.trim().toLowerCase();
+
+    return collectionRepository
+      .list()
+      .find((collection) => collection.name.toLowerCase() === normalizedName)
+      ?.name;
+  }
+
   return {
     getLibrary({ query } = {}): BookmarkLibrary {
-      const bookmarks = repository.list({ query });
+      const bookmarks = bookmarkRepository.list({ query });
+      const collections = buildCollections(bookmarks, collectionRepository.list());
 
       return {
         bookmarks,
-        collections: buildCollections(bookmarks),
+        collections,
         navigationItems: buildNavigation(bookmarks),
         filterTags: buildFilterTags(bookmarks),
       };
     },
 
     toggleFavorite(id: string): Bookmark {
-      const bookmark = repository.findById(id);
+      const bookmark = bookmarkRepository.findById(id);
 
       if (!bookmark) {
         const error: ServiceError = new Error(`Bookmark ${id} was not found.`);
@@ -99,7 +128,7 @@ export function createBookmarkService({
         throw error;
       }
 
-      const updatedBookmark = repository.setFavorite(id, !bookmark.isFavorite);
+      const updatedBookmark = bookmarkRepository.setFavorite(id, !bookmark.isFavorite);
 
       if (!updatedBookmark) {
         const error: ServiceError = new Error(`Bookmark ${id} could not be updated.`);
@@ -113,15 +142,20 @@ export function createBookmarkService({
     createBookmark(input: CreateBookmarkInput): Bookmark {
       const now = new Date().toISOString();
       const id = randomUUID();
+      const requestedCollectionName = input.collection?.trim() || defaultCollectionName;
+      const collectionName =
+        getCanonicalCollectionName(requestedCollectionName) ?? requestedCollectionName;
 
-      const createdBookmark = repository.insert({
+      collectionRepository.ensure(collectionName, now);
+
+      const createdBookmark = bookmarkRepository.insert({
         id,
         title: input.title?.trim() || input.url,
         url: input.url,
-        collection: input.collection?.trim() || "Read Later",
+        collection: collectionName,
         preview: input.preview || "default",
         isFavorite: Boolean(input.isFavorite),
-        tags: input.tags?.length ? input.tags : ["Read Later"],
+        tags: input.tags?.length ? input.tags : [defaultCollectionName],
         createdAt: now,
         updatedAt: now,
       });
@@ -133,6 +167,156 @@ export function createBookmarkService({
       }
 
       return createdBookmark;
+    },
+
+    createCollection(input: CreateCollectionInput): Collection {
+      const name = input.name.trim();
+
+      if (!name) {
+        const error: ServiceError = new Error("Collection name is required.");
+        error.statusCode = 400;
+        throw error;
+      }
+
+      const existingCollectionName = getCanonicalCollectionName(name);
+
+      if (existingCollectionName) {
+        const error: ServiceError = new Error(`Collection "${existingCollectionName}" already exists.`);
+        error.statusCode = 409;
+        throw error;
+      }
+
+      const createdCollection = collectionRepository.insert({
+        name,
+        createdAt: new Date().toISOString(),
+      });
+
+      if (!createdCollection) {
+        const error: ServiceError = new Error("Collection could not be created.");
+        error.statusCode = 500;
+        throw error;
+      }
+
+      const collectionIndex = collectionRepository
+        .list()
+        .findIndex((collection) => collection.name === createdCollection.name);
+
+      return {
+        name: createdCollection.name,
+        count: 0,
+        color: getCollectionColor(createdCollection.name, collectionIndex),
+      };
+    },
+
+    updateCollection(input: UpdateCollectionInput): Collection {
+      const currentName = input.currentName.trim();
+      const nextName = input.name.trim();
+
+      if (!currentName) {
+        const error: ServiceError = new Error("Collection name is required.");
+        error.statusCode = 400;
+        throw error;
+      }
+
+      if (currentName === defaultCollectionName) {
+        const error: ServiceError = new Error(`Collection "${defaultCollectionName}" cannot be renamed.`);
+        error.statusCode = 400;
+        throw error;
+      }
+
+      if (!nextName) {
+        const error: ServiceError = new Error("Collection name is required.");
+        error.statusCode = 400;
+        throw error;
+      }
+
+      const existingCollection = collectionRepository.findByName(currentName);
+
+      if (!existingCollection) {
+        const error: ServiceError = new Error(`Collection "${currentName}" was not found.`);
+        error.statusCode = 404;
+        throw error;
+      }
+
+      const existingCollectionName = getCanonicalCollectionName(nextName);
+
+      if (existingCollectionName && existingCollectionName !== existingCollection.name) {
+        const error: ServiceError = new Error(`Collection "${existingCollectionName}" already exists.`);
+        error.statusCode = 409;
+        throw error;
+      }
+
+      if (existingCollection.name !== nextName) {
+        const renamedCollection = collectionRepository.rename(existingCollection.name, nextName);
+
+        if (!renamedCollection) {
+          const error: ServiceError = new Error("Collection could not be updated.");
+          error.statusCode = 500;
+          throw error;
+        }
+
+        bookmarkRepository.reassignCollection(existingCollection.name, renamedCollection.name);
+      }
+
+      const storedCollections = collectionRepository.list();
+      const collectionIndex = storedCollections.findIndex((collection) => collection.name === nextName);
+
+      return {
+        name: nextName,
+        count: bookmarkRepository.countByCollection(nextName),
+        color: getCollectionColor(nextName, collectionIndex),
+      };
+    },
+
+    deleteCollection(name: string): DeleteCollectionResult {
+      const collectionName = name.trim();
+
+      if (!collectionName) {
+        const error: ServiceError = new Error("Collection name is required.");
+        error.statusCode = 400;
+        throw error;
+      }
+
+      if (collectionName === defaultCollectionName) {
+        const error: ServiceError = new Error(`Collection "${defaultCollectionName}" cannot be deleted.`);
+        error.statusCode = 400;
+        throw error;
+      }
+
+      const existingCollection = collectionRepository.findByName(collectionName);
+
+      if (!existingCollection) {
+        const error: ServiceError = new Error(`Collection "${collectionName}" was not found.`);
+        error.statusCode = 404;
+        throw error;
+      }
+
+      let reassignedCollection: Collection | null = null;
+      const movedBookmarkCount = bookmarkRepository.countByCollection(existingCollection.name);
+
+      if (movedBookmarkCount > 0) {
+        collectionRepository.ensure(defaultCollectionName);
+        bookmarkRepository.reassignCollection(existingCollection.name, defaultCollectionName);
+
+        const storedCollections = collectionRepository.list();
+        const collectionIndex = storedCollections.findIndex(
+          (collection) => collection.name === defaultCollectionName,
+        );
+
+        reassignedCollection = {
+          name: defaultCollectionName,
+          count: bookmarkRepository.countByCollection(defaultCollectionName),
+          color: getCollectionColor(defaultCollectionName, collectionIndex),
+        };
+      }
+
+      collectionRepository.remove(existingCollection.name);
+
+      return {
+        deletedName: existingCollection.name,
+        movedBookmarkCount,
+        reassignedCollection,
+      };
     },
   };
 }

@@ -1,5 +1,10 @@
 import { integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
+export const collections = sqliteTable("collections", {
+  name: text("name").primaryKey(),
+  createdAt: text("created_at").notNull(),
+});
+
 export const bookmarks = sqliteTable("bookmarks", {
   id: text("id").primaryKey(),
   title: text("title").notNull(),

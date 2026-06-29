@@ -24,6 +24,11 @@ export interface Collection {
   color: string;
 }
 
+export interface StoredCollection {
+  name: string;
+  createdAt: string;
+}
+
 export interface NavigationItem {
   label: string;
   icon: NavigationIcon;
@@ -51,22 +56,51 @@ export interface CreateBookmarkInput {
   tags?: string[];
 }
 
+export interface CreateCollectionInput {
+  name: string;
+}
+
+export interface UpdateCollectionInput {
+  currentName: string;
+  name: string;
+}
+
+export interface DeleteCollectionResult {
+  deletedName: string;
+  movedBookmarkCount: number;
+  reassignedCollection: Collection | null;
+}
+
 export interface BookmarkListOptions {
   query?: string;
 }
 
 export interface BookmarkRepository {
   count(): number;
+  countByCollection(collection: string): number;
   list(options?: BookmarkListOptions): Bookmark[];
   findById(id: string): Bookmark | null;
   insert(bookmark: Bookmark): Bookmark | null;
+  reassignCollection(currentName: string, nextName: string): number;
   setFavorite(id: string, isFavorite: boolean): Bookmark | null;
+}
+
+export interface CollectionRepository {
+  list(): StoredCollection[];
+  findByName(name: string): StoredCollection | null;
+  insert(collection: StoredCollection): StoredCollection | null;
+  ensure(name: string, createdAt?: string): void;
+  remove(name: string): void;
+  rename(currentName: string, nextName: string): StoredCollection | null;
 }
 
 export interface BookmarkService {
   getLibrary(options?: BookmarkListOptions): BookmarkLibrary;
   toggleFavorite(id: string): Bookmark;
   createBookmark(input: CreateBookmarkInput): Bookmark;
+  createCollection(input: CreateCollectionInput): Collection;
+  updateCollection(input: UpdateCollectionInput): Collection;
+  deleteCollection(name: string): DeleteCollectionResult;
 }
 
 export interface MarklyApplication {
@@ -78,6 +112,9 @@ export interface MarklyApplication {
 export interface BookmarksApi {
   getLibrary(): Promise<BookmarkLibrary>;
   createBookmark(input: CreateBookmarkInput): Promise<Bookmark>;
+  createCollection(input: CreateCollectionInput): Promise<Collection>;
+  updateCollection(input: UpdateCollectionInput): Promise<Collection>;
+  deleteCollection(name: string): Promise<DeleteCollectionResult>;
   toggleFavorite(id: string): Promise<Bookmark>;
 }
 

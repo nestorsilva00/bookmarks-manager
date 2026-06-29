@@ -41,6 +41,26 @@ function registerIpcHandlers(): void {
     }),
   );
 
+  ipcMain.handle("collections:create", (_event, input: unknown) =>
+    requestJson("/api/collections", {
+      body: JSON.stringify(input),
+      method: "POST",
+    }),
+  );
+
+  ipcMain.handle("collections:update", (_event, input: { currentName: string; name: string }) =>
+    requestJson(`/api/collections/${encodeURIComponent(input.currentName)}`, {
+      body: JSON.stringify(input),
+      method: "PATCH",
+    }),
+  );
+
+  ipcMain.handle("collections:delete", (_event, name: string) =>
+    requestJson(`/api/collections/${encodeURIComponent(name)}`, {
+      method: "DELETE",
+    }),
+  );
+
   ipcMain.handle("bookmarks:toggle-favorite", (_event, id: string) =>
     requestJson(`/api/bookmarks/${encodeURIComponent(id)}/favorite`, {
       method: "POST",

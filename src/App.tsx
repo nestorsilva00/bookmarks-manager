@@ -3,10 +3,20 @@ import { createBookmarksApi } from "./api/bookmarksApi.js";
 import { AddBookmarkDialog } from "./components/AddBookmarkDialog.js";
 import { BookmarkGrid } from "./components/BookmarkGrid.js";
 import { BookmarkToolbar, type SortMode } from "./components/BookmarkToolbar.js";
+import { CreateCollectionDialog } from "./components/CreateCollectionDialog.js";
+import { DeleteCollectionDialog } from "./components/DeleteCollectionDialog.js";
 import { RightRail, type DateFilter, type SourceFilter } from "./components/RightRail.js";
 import { Sidebar } from "./components/Sidebar.js";
 import { TopBar } from "./components/TopBar.js";
-import type { Bookmark, BookmarkLibrary, CreateBookmarkInput, ViewMode } from "./bookmarks/types.js";
+import type {
+  Bookmark,
+  BookmarkLibrary,
+  Collection,
+  CreateBookmarkInput,
+  CreateCollectionInput,
+  UpdateCollectionInput,
+  ViewMode,
+} from "./bookmarks/types.js";
 
 const emptyLibrary: BookmarkLibrary = {
   bookmarks: [],
@@ -14,6 +24,24 @@ const emptyLibrary: BookmarkLibrary = {
   filterTags: [],
   navigationItems: [],
 };
+
+const themeStorageKey = "markly-theme";
+
+type ThemeMode = "light" | "dark";
+
+function getInitialTheme(): ThemeMode {
+  if (typeof window === "undefined") {
+    return "light";
+  }
+
+  const storedTheme = window.localStorage.getItem(themeStorageKey);
+
+  if (storedTheme === "light" || storedTheme === "dark") {
+    return storedTheme;
+  }
+
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
 
 function getBookmarkHref(url: string) {
   return url.startsWith("http") ? url : `https://${url}`;
@@ -91,10 +119,14 @@ function parseImportedBookmarks(text: string): CreateBookmarkInput[] {
 function App() {
   const bookmarksApi = useMemo(() => createBookmarksApi(), []);
   const [library, setLibrary] = useState(emptyLibrary);
+  const [themeMode, setThemeMode] = useState<ThemeMode>(getInitialTheme);
   const [activeSection, setActiveSection] = useState("All Bookmarks");
   const [dateFilter, setDateFilter] = useState<DateFilter>("any");
   const [defaultCollection, setDefaultCollection] = useState("Read Later");
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [isCreateCollectionDialogOpen, setIsCreateCollectionDialogOpen] = useState(false);
+  const [collectionPendingDelete, setCollectionPendingDelete] = useState<Collection | null>(null);
+  const [collectionPendingEdit, setCollectionPendingEdit] = useState<Collection | null>(null);
   const [query, setQuery] = useState("");
   const [selectedCollections, setSelectedCollections] = useState<string[]>([]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
@@ -136,6 +168,12 @@ function App() {
       isCurrent = false;
     };
   }, [bookmarksApi]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = themeMode;
+    document.documentElement.style.colorScheme = themeMode;
+    window.localStorage.setItem(themeStorageKey, themeMode);
+  }, [themeMode]);
 
   const { bookmarks, collections, filterTags, navigationItems } = library;
 
@@ -386,28 +424,151 @@ function App() {
     }
   };
 
+  const handleCreateCollection = async (input: CreateCollectionInput) => {
+    try {
+      const createdCollection = await bookmarksApi.createCollection(input);
+      setLibrary((currentLibrary) => {
+        if (
+          currentLibrary.collections.some(
+            (collection) => collection.name === createdCollection.name,
+          )
+        ) {
+          return currentLibrary;
+        }
+
+        return {
+          ...currentLibrary,
+          collections: [...currentLibrary.collections, createdCollection],
+        };
+      });
+      setActiveSection(createdCollection.name);
+      setSelectedCollections([]);
+      setIsCreateCollectionDialogOpen(false);
+      showToast("Collection created.");
+    } catch (error) {
+      showToast(
+        error instanceof Error ? error.message : "Could not create collection.",
+      );
+    }
+  };
+
+  const handleEditCollection = async (input: UpdateCollectionInput) => {
+    try {
+      const updatedCollection = await bookmarksApi.updateCollection(input);
+
+      setLibrary((currentLibrary) => ({
+        ...currentLibrary,
+        bookmarks: currentLibrary.bookmarks.map((bookmark) =>
+          bookmark.collection === input.currentName
+            ? { ...bookmark, collection: updatedCollection.name }
+            : bookmark,
+        ),
+        collections: currentLibrary.collections.map((collection) =>
+          collection.name === input.currentName ? updatedCollection : collection,
+        ),
+      }));
+      setActiveSection((currentSection) =>
+        currentSection === input.currentName ? updatedCollection.name : currentSection,
+      );
+      setSelectedCollections((currentCollections) =>
+        currentCollections.map((collectionName) =>
+          collectionName === input.currentName ? updatedCollection.name : collectionName,
+        ),
+      );
+      setDefaultCollection((currentCollection) =>
+        currentCollection === input.currentName ? updatedCollection.name : currentCollection,
+      );
+      setCollectionPendingEdit(null);
+      showToast("Collection updated.");
+    } catch (error) {
+      showToast(
+        error instanceof Error ? error.message : "Could not update collection.",
+      );
+    }
+  };
+
+  const handleDeleteCollection = async (collectionName: string) => {
+    try {
+      const deleteResult = await bookmarksApi.deleteCollection(collectionName);
+
+      setLibrary((currentLibrary) => {
+        const nextBookmarks = currentLibrary.bookmarks.map((bookmark) =>
+          bookmark.collection === deleteResult.deletedName && deleteResult.reassignedCollection
+            ? { ...bookmark, collection: deleteResult.reassignedCollection.name }
+            : bookmark,
+        );
+
+        let nextCollections = currentLibrary.collections.filter(
+          (collection) => collection.name !== deleteResult.deletedName,
+        );
+
+        if (deleteResult.reassignedCollection) {
+          const reassignedIndex = nextCollections.findIndex(
+            (collection) => collection.name === deleteResult.reassignedCollection?.name,
+          );
+
+          if (reassignedIndex >= 0) {
+            nextCollections = nextCollections.map((collection) =>
+              collection.name === deleteResult.reassignedCollection?.name
+                ? deleteResult.reassignedCollection
+                : collection,
+            );
+          } else {
+            nextCollections = [...nextCollections, deleteResult.reassignedCollection];
+          }
+        }
+
+        return {
+          ...currentLibrary,
+          bookmarks: nextBookmarks,
+          collections: nextCollections,
+        };
+      });
+      setActiveSection((currentSection) => {
+        if (currentSection !== collectionName) {
+          return currentSection;
+        }
+
+        return deleteResult.reassignedCollection?.name ?? "All Bookmarks";
+      });
+      setSelectedCollections((currentCollections) =>
+        currentCollections.filter((selectedCollection) => selectedCollection !== collectionName),
+      );
+      setDefaultCollection((currentCollection) =>
+        currentCollection === collectionName
+          ? deleteResult.reassignedCollection?.name ?? "Read Later"
+          : currentCollection,
+      );
+      setCollectionPendingDelete(null);
+      showToast(
+        deleteResult.movedBookmarkCount > 0
+          ? `Collection deleted. ${deleteResult.movedBookmarkCount} bookmarks moved to Read Later.`
+          : "Collection deleted.",
+      );
+    } catch (error) {
+      showToast(
+        error instanceof Error ? error.message : "Could not delete collection.",
+      );
+    }
+  };
+
   return (
     <div className="app-page">
       <Sidebar
         collections={collections}
         navigationItems={navigationItems}
         activeSection={activeSection}
-        onAccountSettings={() => showToast("Settings are not stored yet.")}
-        onAddCollection={() => {
-          setDefaultCollection("New Collection");
-          setIsAddDialogOpen(true);
-        }}
+        onAddCollection={() => setIsCreateCollectionDialogOpen(true)}
+        onDeleteCollection={setCollectionPendingDelete}
+        onEditCollection={setCollectionPendingEdit}
         onBrandMenu={() => showToast("Markly is running against your local SQLite library.")}
         onSectionChange={handleSectionChange}
-        onTagsClick={() => {
-          setActiveSection("All Bookmarks");
-          showToast("Use tag chips in Filters to narrow the library.");
-        }}
       />
 
       <div className="workspace-card">
         <TopBar
           query={query}
+          themeMode={themeMode}
           onAddBookmark={() => {
             setDefaultCollection("Read Later");
             setIsAddDialogOpen(true);
@@ -415,6 +576,9 @@ function App() {
           onImportBookmarks={handleImportBookmarks}
           onQueryChange={setQuery}
           onShareCollection={handleShareVisibleBookmarks}
+          onThemeToggle={() =>
+            setThemeMode((currentTheme) => (currentTheme === "light" ? "dark" : "light"))
+          }
         />
 
         <main className="main-content">
@@ -487,6 +651,35 @@ function App() {
         isOpen={isAddDialogOpen}
         onClose={() => setIsAddDialogOpen(false)}
         onSubmit={handleCreateBookmark}
+      />
+
+      <CreateCollectionDialog
+        isOpen={isCreateCollectionDialogOpen}
+        onClose={() => setIsCreateCollectionDialogOpen(false)}
+        onSubmit={handleCreateCollection}
+      />
+
+      <CreateCollectionDialog
+        description="Update the collection name across your local library."
+        initialName={collectionPendingEdit?.name}
+        isOpen={Boolean(collectionPendingEdit)}
+        submitLabel="Save Changes"
+        title="Edit Collection"
+        onClose={() => setCollectionPendingEdit(null)}
+        onSubmit={(input) =>
+          handleEditCollection({
+            currentName: collectionPendingEdit?.name ?? "",
+            name: input.name,
+          })
+        }
+      />
+
+      <DeleteCollectionDialog
+        bookmarkCount={collectionPendingDelete?.count ?? 0}
+        collectionName={collectionPendingDelete?.name ?? ""}
+        isOpen={Boolean(collectionPendingDelete)}
+        onClose={() => setCollectionPendingDelete(null)}
+        onConfirm={handleDeleteCollection}
       />
 
       {toastMessage ? (

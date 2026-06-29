@@ -1,9 +1,13 @@
 import type {
+  DeleteCollectionResult,
   Bookmark,
   BookmarkLibrary,
   BookmarksApi,
   CreateBookmarkInput,
+  CreateCollectionInput,
+  Collection,
   MarklyBridge,
+  UpdateCollectionInput,
 } from "../bookmarks/types.js";
 
 const DEFAULT_API_BASE_URL = "http://127.0.0.1:3333";
@@ -43,6 +47,32 @@ function createHttpBookmarksApi(): BookmarksApi {
       });
     },
 
+    createCollection(input) {
+      return requestJson<Collection>("/api/collections", {
+        body: JSON.stringify(input),
+        method: "POST",
+      });
+    },
+
+    updateCollection(input: UpdateCollectionInput) {
+      return requestJson<Collection>(
+        `/api/collections/${encodeURIComponent(input.currentName)}`,
+        {
+          body: JSON.stringify(input),
+          method: "PATCH",
+        },
+      );
+    },
+
+    deleteCollection(name: string) {
+      return requestJson<DeleteCollectionResult>(
+        `/api/collections/${encodeURIComponent(name)}`,
+        {
+          method: "DELETE",
+        },
+      );
+    },
+
     toggleFavorite(id) {
       return requestJson<Bookmark>(`/api/bookmarks/${encodeURIComponent(id)}/favorite`, {
         method: "POST",
@@ -59,6 +89,18 @@ function createDesktopBookmarksApi(markly: MarklyBridge): BookmarksApi {
 
     createBookmark(input: CreateBookmarkInput) {
       return markly.bookmarks.createBookmark(input);
+    },
+
+    createCollection(input: CreateCollectionInput) {
+      return markly.bookmarks.createCollection(input);
+    },
+
+    updateCollection(input: UpdateCollectionInput) {
+      return markly.bookmarks.updateCollection(input);
+    },
+
+    deleteCollection(name: string) {
+      return markly.bookmarks.deleteCollection(name);
     },
 
     toggleFavorite(id) {

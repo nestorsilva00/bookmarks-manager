@@ -2,6 +2,11 @@ import type Database from "better-sqlite3";
 
 export function runMigrations(sqlite: Database.Database): void {
   sqlite.exec(`
+    CREATE TABLE IF NOT EXISTS collections (
+      name TEXT PRIMARY KEY,
+      created_at TEXT NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS bookmarks (
       id TEXT PRIMARY KEY,
       title TEXT NOT NULL,
@@ -28,5 +33,13 @@ export function runMigrations(sqlite: Database.Database): void {
 
     CREATE INDEX IF NOT EXISTS idx_bookmark_tags_tag
       ON bookmark_tags(tag);
+
+    CREATE INDEX IF NOT EXISTS idx_collections_created_at
+      ON collections(created_at);
+
+    INSERT OR IGNORE INTO collections (name, created_at)
+    SELECT collection, MIN(created_at)
+    FROM bookmarks
+    GROUP BY collection;
   `);
 }

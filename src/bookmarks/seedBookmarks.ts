@@ -1,8 +1,16 @@
-import type { BookmarkRepository } from "./types.js";
+import type { BookmarkRepository, CollectionRepository } from "./types.js";
 import { bookmarks as sampleBookmarks } from "../data/bookmarks.js";
 
-export function seedBookmarks(repository: BookmarkRepository): void {
-  if (repository.count() > 0) {
+interface SeedBookmarksOptions {
+  bookmarkRepository: BookmarkRepository;
+  collectionRepository: CollectionRepository;
+}
+
+export function seedBookmarks({
+  bookmarkRepository,
+  collectionRepository,
+}: SeedBookmarksOptions): void {
+  if (bookmarkRepository.count() > 0) {
     return;
   }
 
@@ -10,8 +18,9 @@ export function seedBookmarks(repository: BookmarkRepository): void {
 
   for (const [index, bookmark] of sampleBookmarks.entries()) {
     const createdAt = new Date(now - index * 60 * 60 * 1000).toISOString();
+    collectionRepository.ensure(bookmark.collection, createdAt);
 
-    repository.insert({
+    bookmarkRepository.insert({
       ...bookmark,
       createdAt,
       updatedAt: createdAt,

@@ -1,21 +1,25 @@
-import { Blocks, Search, Share2, Plus } from "lucide-react";
+import { Blocks, Moon, Plus, Search, Share2, Sun } from "lucide-react";
 import type { ChangeEvent } from "react";
 import { IconButton } from "./IconButton.js";
 
 interface TopBarProps {
   query: string;
+  themeMode: "light" | "dark";
   onAddBookmark: () => void;
   onImportBookmarks: (file: File) => void | Promise<void>;
   onQueryChange: (query: string) => void;
   onShareCollection: () => void | Promise<void>;
+  onThemeToggle: () => void;
 }
 
 export function TopBar({
   query,
+  themeMode,
   onAddBookmark,
   onImportBookmarks,
   onQueryChange,
   onShareCollection,
+  onThemeToggle,
 }: TopBarProps) {
   const handleImport = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -49,6 +53,12 @@ export function TopBar({
             type="file"
           />
         </label>
+        <IconButton
+          label={themeMode === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          onClick={onThemeToggle}
+        >
+          {themeMode === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+        </IconButton>
         <IconButton label="Copy visible bookmarks" onClick={onShareCollection}>
           <Share2 size={18} />
         </IconButton>

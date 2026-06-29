@@ -1,12 +1,18 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import type { CreateBookmarkInput, MarklyApplication } from "../bookmarks/types.js";
+import type {
+  DeleteCollectionResult,
+  CreateBookmarkInput,
+  CreateCollectionInput,
+  MarklyApplication,
+  UpdateCollectionInput,
+} from "../bookmarks/types.js";
 import { createApplication } from "../app/createApplication.js";
 
 const jsonHeaders = {
   "Content-Type": "application/json",
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "Content-Type",
-  "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+  "Access-Control-Allow-Methods": "GET,POST,PATCH,DELETE,OPTIONS",
 };
 
 function sendJson(response: ServerResponse, statusCode: number, payload: unknown): void {
@@ -89,6 +95,7 @@ export function createHttpServer({
       const favoriteMatch = requestUrl.pathname.match(
         /^\/api\/bookmarks\/([^/]+)\/favorite$/,
       );
+      const collectionMatch = requestUrl.pathname.match(/^\/api\/collections\/([^/]+)$/);
 
       if (request.method === "POST" && favoriteMatch) {
         const id = decodeURIComponent(favoriteMatch[1]);
@@ -99,6 +106,28 @@ export function createHttpServer({
       if (request.method === "POST" && requestUrl.pathname === "/api/bookmarks") {
         const payload = await readJsonBody<CreateBookmarkInput>(request);
         sendJson(response, 201, app.bookmarks.createBookmark(payload));
+        return;
+      }
+
+      if (request.method === "POST" && requestUrl.pathname === "/api/collections") {
+        const payload = await readJsonBody<CreateCollectionInput>(request);
+        sendJson(response, 201, app.bookmarks.createCollection(payload));
+        return;
+      }
+
+      if (request.method === "PATCH" && collectionMatch) {
+        const currentName = decodeURIComponent(collectionMatch[1]);
+        const payload = await readJsonBody<Omit<UpdateCollectionInput, "currentName">>(request);
+        sendJson(response, 200, app.bookmarks.updateCollection({
+          currentName,
+          name: payload.name,
+        }));
+        return;
+      }
+
+      if (request.method === "DELETE" && collectionMatch) {
+        const name = decodeURIComponent(collectionMatch[1]);
+        sendJson(response, 200, app.bookmarks.deleteCollection(name) satisfies DeleteCollectionResult);
         return;
       }
 
