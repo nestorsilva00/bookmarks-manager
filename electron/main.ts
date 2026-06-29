@@ -34,6 +34,13 @@ async function requestJson<T>(path: string, options: RequestOptions = {}): Promi
 function registerIpcHandlers(): void {
   ipcMain.handle("bookmarks:get-library", () => requestJson("/api/library"));
 
+  ipcMain.handle("bookmarks:create", (_event, input: unknown) =>
+    requestJson("/api/bookmarks", {
+      body: JSON.stringify(input),
+      method: "POST",
+    }),
+  );
+
   ipcMain.handle("bookmarks:toggle-favorite", (_event, id: string) =>
     requestJson(`/api/bookmarks/${encodeURIComponent(id)}/favorite`, {
       method: "POST",

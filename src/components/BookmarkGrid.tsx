@@ -3,12 +3,14 @@ import { BookmarkCard } from "./BookmarkCard.js";
 
 interface BookmarkGridProps {
   bookmarks: Bookmark[];
+  onMoreActions: (bookmark: Bookmark) => void | Promise<void>;
   viewMode: ViewMode;
   onFavoriteToggle: (bookmarkId: string) => void | Promise<void>;
 }
 
 export function BookmarkGrid({
   bookmarks,
+  onMoreActions,
   viewMode,
   onFavoriteToggle,
 }: BookmarkGridProps) {
@@ -31,6 +33,7 @@ export function BookmarkGrid({
           bookmark={bookmark}
           key={bookmark.id}
           onFavoriteToggle={onFavoriteToggle}
+          onMoreActions={onMoreActions}
         />
       ))}
     </section>

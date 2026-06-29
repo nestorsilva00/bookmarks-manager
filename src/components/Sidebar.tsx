@@ -31,14 +31,22 @@ interface SidebarProps {
   collections: Collection[];
   navigationItems: NavigationItem[];
   activeSection: string;
+  onAccountSettings: () => void;
+  onAddCollection: () => void;
+  onBrandMenu: () => void;
   onSectionChange: (section: string) => void;
+  onTagsClick: () => void;
 }
 
 export function Sidebar({
   collections,
   navigationItems,
   activeSection,
+  onAccountSettings,
+  onAddCollection,
+  onBrandMenu,
   onSectionChange,
+  onTagsClick,
 }: SidebarProps) {
   return (
     <aside className="sidebar-panel" aria-label="Bookmark navigation">
@@ -47,7 +55,11 @@ export function Sidebar({
           <Bookmark size={20} fill="currentColor" />
         </span>
         <strong>Markly</strong>
-        <IconButton label="More workspace options" className="brand-menu">
+        <IconButton
+          label="More workspace options"
+          className="brand-menu"
+          onClick={onBrandMenu}
+        >
           <MoreVertical size={18} />
         </IconButton>
       </div>
@@ -76,7 +88,11 @@ export function Sidebar({
       <section className="sidebar-section">
         <div className="sidebar-section-title">
           <h2>Collections</h2>
-          <IconButton label="Add collection" className="small-icon-button">
+          <IconButton
+            label="Add collection"
+            className="small-icon-button"
+            onClick={onAddCollection}
+          >
             <Plus size={18} />
           </IconButton>
         </div>
@@ -107,7 +123,7 @@ export function Sidebar({
         </div>
       </section>
 
-      <button className="tags-link" type="button">
+      <button className="tags-link" type="button" onClick={onTagsClick}>
         <span>Tags</span>
         <ChevronRight size={18} />
       </button>
@@ -120,7 +136,11 @@ export function Sidebar({
           <strong>Daniel K.</strong>
           <small>Pro Plan</small>
         </span>
-        <IconButton label="Account settings" className="small-icon-button">
+        <IconButton
+          label="Account settings"
+          className="small-icon-button"
+          onClick={onAccountSettings}
+        >
           <Settings size={18} />
         </IconButton>
       </div>

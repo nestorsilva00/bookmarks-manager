@@ -77,6 +77,7 @@ export interface MarklyApplication {
 
 export interface BookmarksApi {
   getLibrary(): Promise<BookmarkLibrary>;
+  createBookmark(input: CreateBookmarkInput): Promise<Bookmark>;
   toggleFavorite(id: string): Promise<Bookmark>;
 }
 

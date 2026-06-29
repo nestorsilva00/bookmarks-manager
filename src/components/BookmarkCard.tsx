@@ -15,9 +15,14 @@ const collectionTones: Record<string, TagTone> = {
 interface BookmarkCardProps {
   bookmark: Bookmark;
   onFavoriteToggle: (bookmarkId: string) => void | Promise<void>;
+  onMoreActions: (bookmark: Bookmark) => void | Promise<void>;
 }
 
-export function BookmarkCard({ bookmark, onFavoriteToggle }: BookmarkCardProps) {
+export function BookmarkCard({
+  bookmark,
+  onFavoriteToggle,
+  onMoreActions,
+}: BookmarkCardProps) {
   return (
     <article className="bookmark-card">
       <PreviewArt variant={bookmark.preview} />
@@ -25,12 +30,19 @@ export function BookmarkCard({ bookmark, onFavoriteToggle }: BookmarkCardProps) 
       <div className="bookmark-card-body">
         <div className="bookmark-card-heading">
           <h2>{bookmark.title}</h2>
-          <IconButton label={`More actions for ${bookmark.title}`}>
+          <IconButton
+            label={`Copy URL for ${bookmark.title}`}
+            onClick={() => onMoreActions(bookmark)}
+          >
             <MoreVertical size={18} />
           </IconButton>
         </div>
 
-        <p>{bookmark.url}</p>
+        <p>
+          <a href={bookmark.url.startsWith("http") ? bookmark.url : `https://${bookmark.url}`} target="_blank" rel="noreferrer">
+            {bookmark.url}
+          </a>
+        </p>
 
         <div className="bookmark-card-footer">
           <Chip tone={collectionTones[bookmark.collection] ?? "blue"}>

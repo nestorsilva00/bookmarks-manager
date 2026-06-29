@@ -1,4 +1,10 @@
-import type { Bookmark, BookmarkLibrary, BookmarksApi, MarklyBridge } from "../bookmarks/types.js";
+import type {
+  Bookmark,
+  BookmarkLibrary,
+  BookmarksApi,
+  CreateBookmarkInput,
+  MarklyBridge,
+} from "../bookmarks/types.js";
 
 const DEFAULT_API_BASE_URL = "http://127.0.0.1:3333";
 
@@ -30,6 +36,13 @@ function createHttpBookmarksApi(): BookmarksApi {
       return requestJson<BookmarkLibrary>("/api/library");
     },
 
+    createBookmark(input) {
+      return requestJson<Bookmark>("/api/bookmarks", {
+        body: JSON.stringify(input),
+        method: "POST",
+      });
+    },
+
     toggleFavorite(id) {
       return requestJson<Bookmark>(`/api/bookmarks/${encodeURIComponent(id)}/favorite`, {
         method: "POST",
@@ -42,6 +55,10 @@ function createDesktopBookmarksApi(markly: MarklyBridge): BookmarksApi {
   return {
     getLibrary() {
       return markly.bookmarks.getLibrary();
+    },
+
+    createBookmark(input: CreateBookmarkInput) {
+      return markly.bookmarks.createBookmark(input);
     },
 
     toggleFavorite(id) {

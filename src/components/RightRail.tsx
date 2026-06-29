@@ -1,7 +1,6 @@
 import {
   Bookmark,
   ChevronDown,
-  ChevronRight,
   Database,
   Layers3,
   Plus,
@@ -16,6 +15,9 @@ import type { Collection, FilterTag } from "../bookmarks/types.js";
 import { Chip } from "./Chip.js";
 import { IconButton } from "./IconButton.js";
 
+export type DateFilter = "any" | "today" | "week" | "month" | "older";
+export type SourceFilter = "all" | string;
+
 const benefits: Array<{ label: string; icon: LucideIcon }> = [
   { label: "Lightning Fast Search", icon: Zap },
   { label: "Smart Collections", icon: Layers3 },
@@ -29,10 +31,33 @@ type CollectionColorStyle = CSSProperties & {
 
 interface RightRailProps {
   collections: Collection[];
+  dateFilter: DateFilter;
+  selectedCollections: string[];
+  selectedTags: string[];
+  sourceFilter: SourceFilter;
+  sourceOptions: string[];
   tags: FilterTag[];
+  onClearFilters: () => void;
+  onCollectionToggle: (collection: string) => void;
+  onDateFilterChange: (filter: DateFilter) => void;
+  onSourceFilterChange: (filter: SourceFilter) => void;
+  onTagToggle: (tag: string) => void;
 }
 
-export function RightRail({ collections, tags }: RightRailProps) {
+export function RightRail({
+  collections,
+  dateFilter,
+  selectedCollections,
+  selectedTags,
+  sourceFilter,
+  sourceOptions,
+  tags,
+  onClearFilters,
+  onCollectionToggle,
+  onDateFilterChange,
+  onSourceFilterChange,
+  onTagToggle,
+}: RightRailProps) {
   return (
     <aside className="right-rail" aria-label="Bookmark details and filters">
       <section className="promo-card">
@@ -58,27 +83,43 @@ export function RightRail({ collections, tags }: RightRailProps) {
       <section className="filters-card">
         <div className="filters-heading">
           <h2>Filters</h2>
-          <button type="button">Clear all</button>
+          <button type="button" onClick={onClearFilters}>
+            Clear all
+          </button>
         </div>
 
-        <FilterGroup title="Tags" actionLabel="Add tag filter">
+        <FilterGroup title="Tags" actionLabel="Clear tag filters" onAction={() => onTagToggle("")}>
           <div className="chip-row">
             {tags.map((tag) => (
-              <Chip key={tag.label} tone={tag.tone}>
-                {tag.label}
-              </Chip>
+              <button
+                className={`chip-button ${
+                  selectedTags.includes(tag.label) ? "is-selected" : ""
+                }`}
+                key={tag.label}
+                type="button"
+                onClick={() => onTagToggle(tag.label)}
+              >
+                <Chip tone={tag.tone}>{tag.label}</Chip>
+              </button>
             ))}
-            <button className="more-chip" type="button">
-              <span>More</span>
-              <ChevronRight size={14} />
-            </button>
           </div>
         </FilterGroup>
 
-        <FilterGroup title="Collections" actionLabel="Add collection filter">
+        <FilterGroup
+          title="Collections"
+          actionLabel="Clear collection filters"
+          onAction={() => onCollectionToggle("")}
+        >
           <div className="compact-list">
             {collections.map((collection) => (
-              <div className="compact-list-item" key={collection.name}>
+              <button
+                className={`compact-list-item ${
+                  selectedCollections.includes(collection.name) ? "is-selected" : ""
+                }`}
+                key={collection.name}
+                type="button"
+                onClick={() => onCollectionToggle(collection.name)}
+              >
                 <span
                   className="collection-dot"
                   style={
@@ -89,16 +130,32 @@ export function RightRail({ collections, tags }: RightRailProps) {
                 />
                 <span>{collection.name}</span>
                 <b>{collection.count}</b>
-              </div>
+              </button>
             ))}
           </div>
-          <button className="show-more-button" type="button">
-            Show more
-          </button>
         </FilterGroup>
 
-        <FilterSelect label="Date Added" value="Any time" />
-        <FilterSelect label="Source" value="All sources" />
+        <FilterSelect
+          label="Date Added"
+          value={dateFilter}
+          onChange={(value) => onDateFilterChange(value as DateFilter)}
+          options={[
+            ["any", "Any time"],
+            ["today", "Today"],
+            ["week", "Last 7 days"],
+            ["month", "Last 30 days"],
+            ["older", "Older"],
+          ]}
+        />
+        <FilterSelect
+          label="Source"
+          value={sourceFilter}
+          onChange={onSourceFilterChange}
+          options={[
+            ["all", "All sources"],
+            ...sourceOptions.map((source) => [source, source] as [string, string]),
+          ]}
+        />
       </section>
     </aside>
   );
@@ -107,14 +164,15 @@ export function RightRail({ collections, tags }: RightRailProps) {
 interface FilterGroupProps extends PropsWithChildren {
   title: string;
   actionLabel: string;
+  onAction: () => void;
 }
 
-function FilterGroup({ title, actionLabel, children }: FilterGroupProps) {
+function FilterGroup({ title, actionLabel, children, onAction }: FilterGroupProps) {
   return (
     <div className="filter-group">
       <div className="filter-group-title">
         <h3>{title}</h3>
-        <IconButton label={actionLabel} className="small-icon-button">
+        <IconButton label={actionLabel} className="small-icon-button" onClick={onAction}>
           <Plus size={17} />
         </IconButton>
       </div>
@@ -126,16 +184,24 @@ function FilterGroup({ title, actionLabel, children }: FilterGroupProps) {
 interface FilterSelectProps {
   label: string;
   value: string;
+  options: Array<[string, string]>;
+  onChange: (value: string) => void;
 }
 
-function FilterSelect({ label, value }: FilterSelectProps) {
+function FilterSelect({ label, value, options, onChange }: FilterSelectProps) {
   return (
     <label className="filter-select">
       <span>{label}</span>
-      <button type="button">
-        <span>{value}</span>
+      <span className="filter-select-control">
+        <select value={value} onChange={(event) => onChange(event.target.value)}>
+          {options.map(([optionValue, label]) => (
+            <option key={optionValue} value={optionValue}>
+              {label}
+            </option>
+          ))}
+        </select>
         <ChevronDown size={16} />
-      </button>
+      </span>
     </label>
   );
 }
