@@ -5,6 +5,7 @@ import { BookmarkGrid } from "./components/BookmarkGrid.js";
 import { BookmarkToolbar, type SortMode } from "./components/BookmarkToolbar.js";
 import { CreateCollectionDialog } from "./components/CreateCollectionDialog.js";
 import { DeleteCollectionDialog } from "./components/DeleteCollectionDialog.js";
+import { ResizableSidebar } from "./components/ResizableSidebar.js";
 import { RightRail, type DateFilter, type SourceFilter } from "./components/RightRail.js";
 import { Sidebar } from "./components/Sidebar.js";
 import { TopBar } from "./components/TopBar.js";
@@ -554,16 +555,18 @@ function App() {
 
   return (
     <div className="app-page">
-      <Sidebar
-        collections={collections}
-        navigationItems={navigationItems}
-        activeSection={activeSection}
-        onAddCollection={() => setIsCreateCollectionDialogOpen(true)}
-        onDeleteCollection={setCollectionPendingDelete}
-        onEditCollection={setCollectionPendingEdit}
-        onBrandMenu={() => showToast("Markly is running against your local SQLite library.")}
-        onSectionChange={handleSectionChange}
-      />
+      <ResizableSidebar>
+        <Sidebar
+          collections={collections}
+          navigationItems={navigationItems}
+          activeSection={activeSection}
+          onAddCollection={() => setIsCreateCollectionDialogOpen(true)}
+          onDeleteCollection={setCollectionPendingDelete}
+          onEditCollection={setCollectionPendingEdit}
+          onBrandMenu={() => showToast("Markly is running against your local SQLite library.")}
+          onSectionChange={handleSectionChange}
+        />
+      </ResizableSidebar>
 
       <div className="workspace-card">
         <TopBar
