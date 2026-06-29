@@ -60,25 +60,6 @@ export function RightRail({
 }: RightRailProps) {
   return (
     <aside className="right-rail" aria-label="Bookmark details and filters">
-      <section className="promo-card">
-        <span className="promo-icon">
-          <Bookmark size={25} fill="currentColor" />
-        </span>
-        <h2>Your bookmarks, beautifully organized.</h2>
-        <p>Markly helps you save, organize, and find the content that matters.</p>
-        <ul>
-          {benefits.map((benefit) => {
-            const Icon = benefit.icon;
-            return (
-              <li key={benefit.label}>
-                <Icon size={15} />
-                <span>{benefit.label}</span>
-              </li>
-            );
-          })}
-        </ul>
-        <Sparkles className="promo-spark" size={120} />
-      </section>
 
       <section className="filters-card">
         <div className="filters-heading">

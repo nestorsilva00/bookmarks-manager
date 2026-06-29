@@ -443,24 +443,26 @@ function App() {
             />
           </div>
 
-          {isLoading ? (
-            <section className="app-status">
-              <h2>Loading local library</h2>
-              <p>Opening your SQLite bookmark database.</p>
-            </section>
-          ) : errorMessage ? (
-            <section className="app-status" role="alert">
-              <h2>Could not connect to your local library</h2>
-              <p>{errorMessage}</p>
-            </section>
-          ) : (
-            <BookmarkGrid
-              bookmarks={visibleBookmarks}
-              onMoreActions={handleCardMoreActions}
-              viewMode={viewMode}
-              onFavoriteToggle={handleFavoriteToggle}
-            />
-          )}
+          <div className="bookmarks-scroll-region">
+            {isLoading ? (
+              <section className="app-status">
+                <h2>Loading local library</h2>
+                <p>Opening your SQLite bookmark database.</p>
+              </section>
+            ) : errorMessage ? (
+              <section className="app-status" role="alert">
+                <h2>Could not connect to your local library</h2>
+                <p>{errorMessage}</p>
+              </section>
+            ) : (
+              <BookmarkGrid
+                bookmarks={visibleBookmarks}
+                onMoreActions={handleCardMoreActions}
+                viewMode={viewMode}
+                onFavoriteToggle={handleFavoriteToggle}
+              />
+            )}
+          </div>
         </main>
 
         <RightRail

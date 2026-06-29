@@ -127,23 +127,6 @@ export function Sidebar({
         <span>Tags</span>
         <ChevronRight size={18} />
       </button>
-
-      <div className="user-card">
-        <span className="avatar" aria-hidden="true">
-          DK
-        </span>
-        <span>
-          <strong>Daniel K.</strong>
-          <small>Pro Plan</small>
-        </span>
-        <IconButton
-          label="Account settings"
-          className="small-icon-button"
-          onClick={onAccountSettings}
-        >
-          <Settings size={18} />
-        </IconButton>
-      </div>
     </aside>
   );
 }
