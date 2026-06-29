@@ -1,10 +1,12 @@
+import type { Collection, FilterTag, NavigationItem, SeedBookmark } from "../bookmarks/types.js";
+
 export const collections = [
   { name: "UI Inspiration", count: 120, color: "#2f6fff" },
   { name: "Development", count: 340, color: "#9b46ff" },
   { name: "Design Systems", count: 86, color: "#f54fac" },
   { name: "Productivity", count: 98, color: "#35c878" },
   { name: "Read Later", count: 55, color: "#ff9f43" },
-];
+] satisfies Collection[];
 
 export const navigationItems = [
   { label: "All Bookmarks", count: 1284, icon: "bookmark" },
@@ -12,7 +14,7 @@ export const navigationItems = [
   { label: "Recently Added", icon: "clock" },
   { label: "Recently Used", icon: "history" },
   { label: "Trash", icon: "trash" },
-];
+] satisfies NavigationItem[];
 
 export const filterTags = [
   { label: "UI Inspiration", tone: "blue" },
@@ -20,7 +22,7 @@ export const filterTags = [
   { label: "Design Systems", tone: "green" },
   { label: "Productivity", tone: "orange" },
   { label: "Read Later", tone: "peach" },
-];
+] satisfies FilterTag[];
 
 export const bookmarks = [
   {
@@ -104,4 +106,4 @@ export const bookmarks = [
     preview: "flexbox",
     isFavorite: false,
   },
-];
+] satisfies SeedBookmark[];

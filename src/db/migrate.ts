@@ -1,4 +1,6 @@
-export function runMigrations(sqlite) {
+import type Database from "better-sqlite3";
+
+export function runMigrations(sqlite: Database.Database): void {
   sqlite.exec(`
     CREATE TABLE IF NOT EXISTS bookmarks (
       id TEXT PRIMARY KEY,

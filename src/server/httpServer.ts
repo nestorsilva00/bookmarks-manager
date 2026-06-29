@@ -1,4 +1,5 @@
-import { createServer } from "node:http";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import type { CreateBookmarkInput, MarklyApplication } from "../bookmarks/types.js";
 import { createApplication } from "../app/createApplication.js";
 
 const jsonHeaders = {
@@ -8,31 +9,31 @@ const jsonHeaders = {
   "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
 };
 
-function sendJson(response, statusCode, payload) {
+function sendJson(response: ServerResponse, statusCode: number, payload: unknown): void {
   response.writeHead(statusCode, jsonHeaders);
   response.end(JSON.stringify(payload));
 }
 
-function sendNotFound(response) {
+function sendNotFound(response: ServerResponse): void {
   sendJson(response, 404, { error: "Not found" });
 }
 
-function readJsonBody(request) {
+function readJsonBody<T>(request: IncomingMessage): Promise<T> {
   return new Promise((resolve, reject) => {
     let body = "";
 
     request.on("data", (chunk) => {
-      body += chunk;
+      body += chunk.toString();
     });
 
     request.on("end", () => {
       if (!body) {
-        resolve({});
+        resolve({} as T);
         return;
       }
 
       try {
-        resolve(JSON.parse(body));
+        resolve(JSON.parse(body) as T);
       } catch (error) {
         reject(error);
       }
@@ -42,7 +43,17 @@ function readJsonBody(request) {
   });
 }
 
-export function createHttpServer({ app = createApplication() } = {}) {
+interface CreateHttpServerOptions {
+  app?: MarklyApplication;
+}
+
+type HttpError = Error & {
+  statusCode?: number;
+};
+
+export function createHttpServer({
+  app = createApplication(),
+}: CreateHttpServerOptions = {}): Server {
   return createServer(async (request, response) => {
     try {
       if (request.method === "OPTIONS") {
@@ -51,7 +62,7 @@ export function createHttpServer({ app = createApplication() } = {}) {
         return;
       }
 
-      const requestUrl = new URL(request.url, "http://localhost");
+      const requestUrl = new URL(request.url ?? "/", "http://localhost");
 
       if (
         (request.method === "GET" || request.method === "HEAD") &&
@@ -86,22 +97,32 @@ export function createHttpServer({ app = createApplication() } = {}) {
       }
 
       if (request.method === "POST" && requestUrl.pathname === "/api/bookmarks") {
-        const payload = await readJsonBody(request);
+        const payload = await readJsonBody<CreateBookmarkInput>(request);
         sendJson(response, 201, app.bookmarks.createBookmark(payload));
         return;
       }
 
       sendNotFound(response);
     } catch (error) {
-      const statusCode = error.statusCode ?? 500;
+      const httpError = error as HttpError;
+      const statusCode = httpError.statusCode ?? 500;
       sendJson(response, statusCode, {
-        error: error.message || "Internal server error",
+        error: httpError.message || "Internal server error",
       });
     }
   });
 }
 
-export function startHttpServer({ port = 3333, host = "127.0.0.1", app } = {}) {
+interface StartHttpServerOptions extends CreateHttpServerOptions {
+  port?: number;
+  host?: string;
+}
+
+export function startHttpServer({
+  port = 3333,
+  host = "127.0.0.1",
+  app,
+}: StartHttpServerOptions = {}): Promise<Server> {
   const server = createHttpServer({ app });
 
   return new Promise((resolve) => {

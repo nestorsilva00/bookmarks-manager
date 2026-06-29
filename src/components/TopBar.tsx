@@ -1,7 +1,12 @@
 import { Blocks, Search, Share2, Plus } from "lucide-react";
-import { IconButton } from "./IconButton.jsx";
+import { IconButton } from "./IconButton.js";
 
-export function TopBar({ query, onQueryChange }) {
+interface TopBarProps {
+  query: string;
+  onQueryChange: (query: string) => void;
+}
+
+export function TopBar({ query, onQueryChange }: TopBarProps) {
   return (
     <header className="top-bar">
       <label className="search-field">

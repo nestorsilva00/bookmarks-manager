@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { createBookmarksApi } from "./api/bookmarksApi.js";
-import { BookmarkGrid } from "./components/BookmarkGrid.jsx";
-import { BookmarkToolbar } from "./components/BookmarkToolbar.jsx";
-import { RightRail } from "./components/RightRail.jsx";
-import { Sidebar } from "./components/Sidebar.jsx";
-import { TopBar } from "./components/TopBar.jsx";
+import { BookmarkGrid } from "./components/BookmarkGrid.js";
+import { BookmarkToolbar } from "./components/BookmarkToolbar.js";
+import { RightRail } from "./components/RightRail.js";
+import { Sidebar } from "./components/Sidebar.js";
+import { TopBar } from "./components/TopBar.js";
+import type { BookmarkLibrary, ViewMode } from "./bookmarks/types.js";
 
-const emptyLibrary = {
+const emptyLibrary: BookmarkLibrary = {
   bookmarks: [],
   collections: [],
   filterTags: [],
@@ -18,7 +19,7 @@ function App() {
   const [library, setLibrary] = useState(emptyLibrary);
   const [activeSection, setActiveSection] = useState("All Bookmarks");
   const [query, setQuery] = useState("");
-  const [viewMode, setViewMode] = useState("grid");
+  const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -36,7 +37,9 @@ function App() {
         }
       } catch (error) {
         if (isCurrent) {
-          setErrorMessage(error.message || "Could not load bookmarks.");
+          setErrorMessage(
+            error instanceof Error ? error.message : "Could not load bookmarks.",
+          );
         }
       } finally {
         if (isCurrent) {
@@ -97,7 +100,7 @@ function App() {
     return navigationCount ?? collectionCount ?? visibleBookmarks.length;
   }, [activeSection, collections, navigationItems, query, visibleBookmarks.length]);
 
-  const handleFavoriteToggle = async (bookmarkId) => {
+  const handleFavoriteToggle = async (bookmarkId: string) => {
     const previousLibrary = library;
 
     setLibrary((currentLibrary) => ({
@@ -114,7 +117,9 @@ function App() {
       setLibrary(await bookmarksApi.getLibrary());
     } catch (error) {
       setLibrary(previousLibrary);
-      setErrorMessage(error.message || "Could not update bookmark.");
+      setErrorMessage(
+        error instanceof Error ? error.message : "Could not update bookmark.",
+      );
     }
   };
 

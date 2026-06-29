@@ -1,4 +1,4 @@
-const { contextBridge, ipcRenderer } = require("electron");
+import { contextBridge, ipcRenderer } from "electron";
 
 contextBridge.exposeInMainWorld("markly", {
   platform: "desktop",
@@ -7,6 +7,6 @@ contextBridge.exposeInMainWorld("markly", {
   },
   bookmarks: {
     getLibrary: () => ipcRenderer.invoke("bookmarks:get-library"),
-    toggleFavorite: (id) => ipcRenderer.invoke("bookmarks:toggle-favorite", id),
+    toggleFavorite: (id: string) => ipcRenderer.invoke("bookmarks:toggle-favorite", id),
   },
 });

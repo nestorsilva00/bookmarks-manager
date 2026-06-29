@@ -1,10 +1,17 @@
+import type { MarklyApplication } from "../bookmarks/types.js";
 import { createBookmarkRepository } from "../bookmarks/bookmarkRepository.js";
 import { createBookmarkService } from "../bookmarks/bookmarkService.js";
 import { seedBookmarks } from "../bookmarks/seedBookmarks.js";
 import { createDatabase } from "../db/client.js";
 import { runMigrations } from "../db/migrate.js";
 
-export function createApplication({ dbPath } = {}) {
+interface CreateApplicationOptions {
+  dbPath?: string;
+}
+
+export function createApplication({
+  dbPath,
+}: CreateApplicationOptions = {}): MarklyApplication {
   const database = createDatabase({ dbPath });
 
   runMigrations(database.sqlite);

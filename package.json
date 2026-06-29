@@ -3,15 +3,17 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "main": "electron/main.js",
+  "main": "dist-electron/electron/main.js",
   "scripts": {
     "dev": "npm run dev:web",
-    "dev:api": "node src/server/index.js",
-    "dev:renderer": "cross-env VITE_API_BASE_URL=http://127.0.0.1:3333 vite --host 127.0.0.1 --port 5173",
+    "dev:api": "tsx src/server/index.ts",
+    "dev:renderer": "cross-env VITE_API_BASE_URL=http://127.0.0.1:3333 vite --host 127.0.0.1 --port 5173 --strictPort",
     "dev:web": "concurrently -k -n api,web -c blue,green \"npm:dev:api\" \"npm:dev:renderer\"",
-    "desktop:dev": "concurrently -k -n api,renderer,electron -c blue,green,magenta \"npm:dev:api\" \"npm:dev:renderer\" \"wait-on http://127.0.0.1:3333/api/health http://127.0.0.1:5173 && electron .\"",
-    "desktop:start": "electron .",
-    "build": "vite build",
+    "desktop:dev": "concurrently -k -n api,renderer,electron -c blue,green,magenta \"npm:dev:api\" \"npm:dev:renderer\" \"wait-on http://127.0.0.1:3333/api/health http://127.0.0.1:5173 && npm run build:electron && electron .\"",
+    "desktop:start": "concurrently -k -n api,electron -c blue,magenta \"npm:dev:api\" \"wait-on http://127.0.0.1:3333/api/health && npm run build:electron && electron .\"",
+    "build": "npm run typecheck && vite build && npm run build:electron",
+    "build:electron": "tsc -p tsconfig.electron.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.electron.json",
     "preview": "vite preview",
     "db:generate": "drizzle-kit generate",
     "db:studio": "drizzle-kit studio"
@@ -24,11 +26,17 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^22.20.0",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^4.3.4",
     "concurrently": "^10.0.3",
     "cross-env": "^10.1.0",
     "drizzle-kit": "^0.31.10",
     "electron": "^42.5.0",
+    "tsx": "^4.22.4",
+    "typescript": "^5.9.3",
     "vite": "^6.0.5",
     "wait-on": "^9.0.10"
   }

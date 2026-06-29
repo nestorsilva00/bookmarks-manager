@@ -5,7 +5,7 @@ Drizzle ORM, a localhost web API, and an Electron desktop shell.
 
 ## Architecture
 
-- `src/App.jsx` and `src/components/` contain the shared renderer UI.
+- `src/App.tsx` and `src/components/` contain the shared renderer UI.
 - `src/api/` selects the runtime adapter:
   - Electron uses the secure preload bridge.
   - Local web uses the localhost HTTP API.
@@ -13,7 +13,8 @@ Drizzle ORM, a localhost web API, and an Electron desktop shell.
 - `src/bookmarks/` owns bookmark repository/service logic.
 - `src/db/` owns SQLite, Drizzle schema, and bootstrap migrations.
 - `src/server/` exposes the local HTTP API for browser and desktop deployment.
-- `electron/` owns the desktop main process and preload bridge. It proxies to
+- `electron/` owns the desktop main process and preload bridge. It compiles to
+  `dist-electron/` and proxies to
   the local API so native SQLite modules stay in one Node runtime.
 
 The React UI does not import database or Electron modules directly.
@@ -46,6 +47,6 @@ Builds the shared renderer for production.
 
 ## Database
 
-The initial schema is defined in `src/db/schema.js` and bootstrapped at runtime
-from `src/db/migrate.js`. Drizzle Kit is configured in `drizzle.config.js` for
+The initial schema is defined in `src/db/schema.ts` and bootstrapped at runtime
+from `src/db/migrate.ts`. Drizzle Kit is configured in `drizzle.config.ts` for
 future generated migrations.

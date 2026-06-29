@@ -1,6 +1,7 @@
+import type { BookmarkRepository } from "./types.js";
 import { bookmarks as sampleBookmarks } from "../data/bookmarks.js";
 
-export function seedBookmarks(repository) {
+export function seedBookmarks(repository: BookmarkRepository): void {
   if (repository.count() > 0) {
     return;
   }

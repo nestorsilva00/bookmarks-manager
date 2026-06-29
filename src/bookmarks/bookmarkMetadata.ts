@@ -1,3 +1,5 @@
+import type { NavigationItem, TagTone } from "./types.js";
+
 const collectionPalette = [
   "#2f6fff",
   "#9b46ff",
@@ -8,7 +10,7 @@ const collectionPalette = [
   "#d946ef",
 ];
 
-const collectionColors = {
+const collectionColors: Record<string, string> = {
   "UI Inspiration": "#2f6fff",
   Development: "#9b46ff",
   "Design Systems": "#f54fac",
@@ -16,9 +18,9 @@ const collectionColors = {
   "Read Later": "#ff9f43",
 };
 
-const tagTones = ["blue", "indigo", "green", "orange", "peach"];
+const tagTones = ["blue", "indigo", "green", "orange", "peach"] satisfies TagTone[];
 
-const preferredTagTones = {
+const preferredTagTones: Record<string, TagTone> = {
   "UI Inspiration": "blue",
   Development: "indigo",
   "Design Systems": "green",
@@ -26,11 +28,11 @@ const preferredTagTones = {
   "Read Later": "peach",
 };
 
-export function getCollectionColor(collectionName, index = 0) {
+export function getCollectionColor(collectionName: string, index = 0): string {
   return collectionColors[collectionName] ?? collectionPalette[index % collectionPalette.length];
 }
 
-export function getTagTone(tagName, index = 0) {
+export function getTagTone(tagName: string, index = 0): TagTone {
   return preferredTagTones[tagName] ?? tagTones[index % tagTones.length];
 }
 
@@ -40,4 +42,4 @@ export const navigationItems = [
   { label: "Recently Added", icon: "clock" },
   { label: "Recently Used", icon: "history" },
   { label: "Trash", icon: "trash" },
-];
+] satisfies NavigationItem[];

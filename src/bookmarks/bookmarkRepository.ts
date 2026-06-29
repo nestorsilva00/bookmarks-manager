@@ -1,8 +1,25 @@
 import { asc, desc, eq, like, or } from "drizzle-orm";
+import type { BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
+import type * as schema from "../db/schema.js";
 import { bookmarkTags, bookmarks } from "../db/schema.js";
+import type { Bookmark, BookmarkListOptions, BookmarkRepository } from "./types.js";
 
-function hydrateBookmarks(rows) {
-  const byId = new Map();
+type Database = BetterSQLite3Database<typeof schema>;
+
+interface BookmarkRow {
+  id: string;
+  title: string;
+  url: string;
+  collection: string;
+  preview: string;
+  isFavorite: boolean;
+  createdAt: string;
+  updatedAt: string;
+  tag: string | null;
+}
+
+function hydrateBookmarks(rows: BookmarkRow[]): Bookmark[] {
+  const byId = new Map<string, Bookmark>();
 
   for (const row of rows) {
     if (!byId.has(row.id)) {
@@ -20,14 +37,14 @@ function hydrateBookmarks(rows) {
     }
 
     if (row.tag) {
-      byId.get(row.id).tags.push(row.tag);
+      byId.get(row.id)?.tags.push(row.tag);
     }
   }
 
   return [...byId.values()];
 }
 
-export function createBookmarkRepository(db) {
+export function createBookmarkRepository(db: Database): BookmarkRepository {
   const selectBookmarkRows = () => ({
     id: bookmarks.id,
     title: bookmarks.title,
@@ -45,7 +62,7 @@ export function createBookmarkRepository(db) {
       return db.select({ id: bookmarks.id }).from(bookmarks).all().length;
     },
 
-    list({ query } = {}) {
+    list({ query }: BookmarkListOptions = {}) {
       const normalizedQuery = query?.trim();
       const whereClause = normalizedQuery
         ? or(
@@ -59,7 +76,8 @@ export function createBookmarkRepository(db) {
       let baseQuery = db
         .select(selectBookmarkRows())
         .from(bookmarks)
-        .leftJoin(bookmarkTags, eq(bookmarks.id, bookmarkTags.bookmarkId));
+        .leftJoin(bookmarkTags, eq(bookmarks.id, bookmarkTags.bookmarkId))
+        .$dynamic();
 
       if (whereClause) {
         baseQuery = baseQuery.where(whereClause);
@@ -70,7 +88,7 @@ export function createBookmarkRepository(db) {
       return hydrateBookmarks(rows);
     },
 
-    findById(id) {
+    findById(id: string) {
       const rows = db
         .select(selectBookmarkRows())
         .from(bookmarks)
@@ -82,7 +100,7 @@ export function createBookmarkRepository(db) {
       return hydrateBookmarks(rows)[0] ?? null;
     },
 
-    insert(bookmark) {
+    insert(bookmark: Bookmark) {
       db.insert(bookmarks)
         .values({
           id: bookmark.id,
@@ -110,7 +128,7 @@ export function createBookmarkRepository(db) {
       return this.findById(bookmark.id);
     },
 
-    setFavorite(id, isFavorite) {
+    setFavorite(id: string, isFavorite: boolean) {
       db.update(bookmarks)
         .set({
           isFavorite: Boolean(isFavorite),

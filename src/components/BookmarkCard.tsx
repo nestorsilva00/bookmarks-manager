@@ -1,9 +1,10 @@
 import { MoreVertical, Star } from "lucide-react";
-import { Chip } from "./Chip.jsx";
-import { IconButton } from "./IconButton.jsx";
-import { PreviewArt } from "./PreviewArt.jsx";
+import type { Bookmark, TagTone } from "../bookmarks/types.js";
+import { Chip } from "./Chip.js";
+import { IconButton } from "./IconButton.js";
+import { PreviewArt } from "./PreviewArt.js";
 
-const collectionTones = {
+const collectionTones: Record<string, TagTone> = {
   "UI Inspiration": "blue",
   Development: "indigo",
   "Design Systems": "green",
@@ -11,7 +12,12 @@ const collectionTones = {
   "Read Later": "peach",
 };
 
-export function BookmarkCard({ bookmark, onFavoriteToggle }) {
+interface BookmarkCardProps {
+  bookmark: Bookmark;
+  onFavoriteToggle: (bookmarkId: string) => void | Promise<void>;
+}
+
+export function BookmarkCard({ bookmark, onFavoriteToggle }: BookmarkCardProps) {
   return (
     <article className="bookmark-card">
       <PreviewArt variant={bookmark.preview} />
@@ -27,7 +33,7 @@ export function BookmarkCard({ bookmark, onFavoriteToggle }) {
         <p>{bookmark.url}</p>
 
         <div className="bookmark-card-footer">
-          <Chip tone={collectionTones[bookmark.collection]}>
+          <Chip tone={collectionTones[bookmark.collection] ?? "blue"}>
             {bookmark.collection}
           </Chip>
           <IconButton

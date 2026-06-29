@@ -1,4 +1,4 @@
-const previewCopy = {
+const previewCopy: Record<string, { title: string; detail: string }> = {
   ux: {
     title: "Designing delightful user experiences",
     detail: "Research notes and interface patterns",
@@ -37,7 +37,11 @@ const previewCopy = {
   },
 };
 
-export function PreviewArt({ variant }) {
+interface PreviewArtProps {
+  variant: string;
+}
+
+export function PreviewArt({ variant }: PreviewArtProps) {
   const copy = previewCopy[variant] ?? previewCopy.ux;
 
   return (

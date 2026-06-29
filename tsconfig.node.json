@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "strict": true,
+    "forceConsistentCasingInFileNames": true,
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "types": ["node"],
+    "noEmit": true
+  },
+  "include": [
+    "drizzle.config.ts",
+    "src/app/**/*.ts",
+    "src/bookmarks/**/*.ts",
+    "src/data/**/*.ts",
+    "src/db/**/*.ts",
+    "src/server/**/*.ts"
+  ]
+}

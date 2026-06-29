@@ -1,6 +1,17 @@
-import { BookmarkCard } from "./BookmarkCard.jsx";
+import type { Bookmark, ViewMode } from "../bookmarks/types.js";
+import { BookmarkCard } from "./BookmarkCard.js";
 
-export function BookmarkGrid({ bookmarks, viewMode, onFavoriteToggle }) {
+interface BookmarkGridProps {
+  bookmarks: Bookmark[];
+  viewMode: ViewMode;
+  onFavoriteToggle: (bookmarkId: string) => void | Promise<void>;
+}
+
+export function BookmarkGrid({
+  bookmarks,
+  viewMode,
+  onFavoriteToggle,
+}: BookmarkGridProps) {
   if (bookmarks.length === 0) {
     return (
       <section className="empty-state">

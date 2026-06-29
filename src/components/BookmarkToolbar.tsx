@@ -1,9 +1,18 @@
 import { ChevronDown, Grid2X2, List } from "lucide-react";
-import { IconButton } from "./IconButton.jsx";
+import type { ViewMode } from "../bookmarks/types.js";
+import { IconButton } from "./IconButton.js";
 
 const filters = ["All", "Tags", "Collections", "Sort by: Newest"];
 
-export function BookmarkToolbar({ viewMode, onViewModeChange }) {
+interface BookmarkToolbarProps {
+  viewMode: ViewMode;
+  onViewModeChange: (viewMode: ViewMode) => void;
+}
+
+export function BookmarkToolbar({
+  viewMode,
+  onViewModeChange,
+}: BookmarkToolbarProps) {
   return (
     <div className="bookmark-toolbar" aria-label="Bookmark controls">
       <div className="view-toggle" role="group" aria-label="View mode">

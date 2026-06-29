@@ -8,19 +8,31 @@ import {
   ShieldCheck,
   Sparkles,
   Zap,
+  type LucideIcon,
 } from "lucide-react";
+import type { CSSProperties, PropsWithChildren } from "react";
 
-import { Chip } from "./Chip.jsx";
-import { IconButton } from "./IconButton.jsx";
+import type { Collection, FilterTag } from "../bookmarks/types.js";
+import { Chip } from "./Chip.js";
+import { IconButton } from "./IconButton.js";
 
-const benefits = [
+const benefits: Array<{ label: string; icon: LucideIcon }> = [
   { label: "Lightning Fast Search", icon: Zap },
   { label: "Smart Collections", icon: Layers3 },
   { label: "Privacy First", icon: ShieldCheck },
   { label: "Local SQLite Library", icon: Database },
 ];
 
-export function RightRail({ collections, tags }) {
+type CollectionColorStyle = CSSProperties & {
+  "--collection-color": string;
+};
+
+interface RightRailProps {
+  collections: Collection[];
+  tags: FilterTag[];
+}
+
+export function RightRail({ collections, tags }: RightRailProps) {
   return (
     <aside className="right-rail" aria-label="Bookmark details and filters">
       <section className="promo-card">
@@ -69,7 +81,11 @@ export function RightRail({ collections, tags }) {
               <div className="compact-list-item" key={collection.name}>
                 <span
                   className="collection-dot"
-                  style={{ "--collection-color": collection.color }}
+                  style={
+                    {
+                      "--collection-color": collection.color,
+                    } as CollectionColorStyle
+                  }
                 />
                 <span>{collection.name}</span>
                 <b>{collection.count}</b>
@@ -88,7 +104,12 @@ export function RightRail({ collections, tags }) {
   );
 }
 
-function FilterGroup({ title, actionLabel, children }) {
+interface FilterGroupProps extends PropsWithChildren {
+  title: string;
+  actionLabel: string;
+}
+
+function FilterGroup({ title, actionLabel, children }: FilterGroupProps) {
   return (
     <div className="filter-group">
       <div className="filter-group-title">
@@ -102,7 +123,12 @@ function FilterGroup({ title, actionLabel, children }) {
   );
 }
 
-function FilterSelect({ label, value }) {
+interface FilterSelectProps {
+  label: string;
+  value: string;
+}
+
+function FilterSelect({ label, value }: FilterSelectProps) {
   return (
     <label className="filter-select">
       <span>{label}</span>

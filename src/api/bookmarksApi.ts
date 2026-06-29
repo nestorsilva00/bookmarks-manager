@@ -1,10 +1,12 @@
+import type { Bookmark, BookmarkLibrary, BookmarksApi, MarklyBridge } from "../bookmarks/types.js";
+
 const DEFAULT_API_BASE_URL = "http://127.0.0.1:3333";
 
 function getApiBaseUrl() {
   return import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL;
 }
 
-async function requestJson(path, options = {}) {
+async function requestJson<T>(path: string, options: RequestInit = {}): Promise<T> {
   const response = await fetch(`${getApiBaseUrl()}${path}`, {
     ...options,
     headers: {
@@ -19,24 +21,24 @@ async function requestJson(path, options = {}) {
     throw new Error(payload.error || "Request failed");
   }
 
-  return payload;
+  return payload as T;
 }
 
-function createHttpBookmarksApi() {
+function createHttpBookmarksApi(): BookmarksApi {
   return {
     getLibrary() {
-      return requestJson("/api/library");
+      return requestJson<BookmarkLibrary>("/api/library");
     },
 
     toggleFavorite(id) {
-      return requestJson(`/api/bookmarks/${encodeURIComponent(id)}/favorite`, {
+      return requestJson<Bookmark>(`/api/bookmarks/${encodeURIComponent(id)}/favorite`, {
         method: "POST",
       });
     },
   };
 }
 
-function createDesktopBookmarksApi(markly) {
+function createDesktopBookmarksApi(markly: MarklyBridge): BookmarksApi {
   return {
     getLibrary() {
       return markly.bookmarks.getLibrary();
@@ -48,7 +50,7 @@ function createDesktopBookmarksApi(markly) {
   };
 }
 
-export function createBookmarksApi() {
+export function createBookmarksApi(): BookmarksApi {
   if (window.markly?.bookmarks) {
     return createDesktopBookmarksApi(window.markly);
   }

@@ -2,14 +2,18 @@ import electron from "electron";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+type RequestOptions = RequestInit & {
+  headers?: HeadersInit;
+};
+
 const { app, BrowserWindow, ipcMain } = electron;
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
 const isDev = !app.isPackaged;
 const apiBaseUrl = process.env.MARKLY_API_BASE_URL || "http://127.0.0.1:3333";
 
-let mainWindow;
+let mainWindow: electron.BrowserWindow | null = null;
 
-async function requestJson(path, options = {}) {
+async function requestJson<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const response = await fetch(`${apiBaseUrl}${path}`, {
     ...options,
     headers: {
@@ -18,31 +22,31 @@ async function requestJson(path, options = {}) {
     },
   });
 
-  const payload = await response.json();
+  const payload = await response.json() as { error?: string };
 
   if (!response.ok) {
     throw new Error(payload.error || "Request failed");
   }
 
-  return payload;
+  return payload as T;
 }
 
-function registerIpcHandlers() {
+function registerIpcHandlers(): void {
   ipcMain.handle("bookmarks:get-library", () => requestJson("/api/library"));
 
-  ipcMain.handle("bookmarks:toggle-favorite", (_event, id) =>
+  ipcMain.handle("bookmarks:toggle-favorite", (_event, id: string) =>
     requestJson(`/api/bookmarks/${encodeURIComponent(id)}/favorite`, {
       method: "POST",
     }),
   );
 
   ipcMain.handle("app:get-info", async () => ({
-    ...(await requestJson("/api/health")),
+    ...(await requestJson<{ ok: boolean; dbPath: string }>("/api/health")),
     platform: process.platform,
   }));
 }
 
-async function createMainWindow() {
+async function createMainWindow(): Promise<void> {
   mainWindow = new BrowserWindow({
     width: 1440,
     height: 960,
@@ -63,7 +67,7 @@ async function createMainWindow() {
     return;
   }
 
-  await mainWindow.loadFile(join(__dirname, "../dist/index.html"));
+  await mainWindow.loadFile(join(app.getAppPath(), "dist/index.html"));
 }
 
 app.whenReady().then(async () => {
@@ -75,7 +79,7 @@ app.whenReady().then(async () => {
       await createMainWindow();
     }
   });
-}).catch((error) => {
+}).catch((error: unknown) => {
   console.error("Failed to start Markly desktop app:", error);
   app.quit();
 });

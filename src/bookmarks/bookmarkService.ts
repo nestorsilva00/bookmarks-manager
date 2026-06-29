@@ -1,12 +1,22 @@
+import { randomUUID } from "node:crypto";
 import {
   getCollectionColor,
   getTagTone,
   navigationItems,
 } from "./bookmarkMetadata.js";
-import { randomUUID } from "node:crypto";
+import type {
+  Bookmark,
+  BookmarkLibrary,
+  BookmarkRepository,
+  BookmarkService,
+  Collection,
+  CreateBookmarkInput,
+  FilterTag,
+  NavigationItem,
+} from "./types.js";
 
-function buildCollections(bookmarks) {
-  const collectionCounts = new Map();
+function buildCollections(bookmarks: Bookmark[]): Collection[] {
+  const collectionCounts = new Map<string, number>();
 
   for (const bookmark of bookmarks) {
     collectionCounts.set(
@@ -22,7 +32,7 @@ function buildCollections(bookmarks) {
   }));
 }
 
-function buildNavigation(bookmarks) {
+function buildNavigation(bookmarks: Bookmark[]): NavigationItem[] {
   const favoriteCount = bookmarks.filter((bookmark) => bookmark.isFavorite).length;
 
   return navigationItems.map((item) => {
@@ -42,8 +52,8 @@ function buildNavigation(bookmarks) {
   });
 }
 
-function buildFilterTags(bookmarks) {
-  const tags = new Set();
+function buildFilterTags(bookmarks: Bookmark[]): FilterTag[] {
+  const tags = new Set<string>();
 
   for (const bookmark of bookmarks) {
     for (const tag of bookmark.tags) {
@@ -57,9 +67,19 @@ function buildFilterTags(bookmarks) {
   }));
 }
 
-export function createBookmarkService({ repository }) {
+interface CreateBookmarkServiceOptions {
+  repository: BookmarkRepository;
+}
+
+type ServiceError = Error & {
+  statusCode?: number;
+};
+
+export function createBookmarkService({
+  repository,
+}: CreateBookmarkServiceOptions): BookmarkService {
   return {
-    getLibrary({ query } = {}) {
+    getLibrary({ query } = {}): BookmarkLibrary {
       const bookmarks = repository.list({ query });
 
       return {
@@ -70,23 +90,31 @@ export function createBookmarkService({ repository }) {
       };
     },
 
-    toggleFavorite(id) {
+    toggleFavorite(id: string): Bookmark {
       const bookmark = repository.findById(id);
 
       if (!bookmark) {
-        const error = new Error(`Bookmark ${id} was not found.`);
+        const error: ServiceError = new Error(`Bookmark ${id} was not found.`);
         error.statusCode = 404;
         throw error;
       }
 
-      return repository.setFavorite(id, !bookmark.isFavorite);
+      const updatedBookmark = repository.setFavorite(id, !bookmark.isFavorite);
+
+      if (!updatedBookmark) {
+        const error: ServiceError = new Error(`Bookmark ${id} could not be updated.`);
+        error.statusCode = 500;
+        throw error;
+      }
+
+      return updatedBookmark;
     },
 
-    createBookmark(input) {
+    createBookmark(input: CreateBookmarkInput): Bookmark {
       const now = new Date().toISOString();
       const id = randomUUID();
 
-      return repository.insert({
+      const createdBookmark = repository.insert({
         id,
         title: input.title?.trim() || input.url,
         url: input.url,
@@ -97,6 +125,14 @@ export function createBookmarkService({ repository }) {
         createdAt: now,
         updatedAt: now,
       });
+
+      if (!createdBookmark) {
+        const error: ServiceError = new Error("Bookmark could not be created.");
+        error.statusCode = 500;
+        throw error;
+      }
+
+      return createdBookmark;
     },
   };
 }

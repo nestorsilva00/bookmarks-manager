@@ -8,9 +8,12 @@ import {
   Settings,
   Star,
   Trash2,
+  type LucideIcon,
 } from "lucide-react";
+import type { CSSProperties } from "react";
 
-import { IconButton } from "./IconButton.jsx";
+import type { Collection, NavigationIcon, NavigationItem } from "../bookmarks/types.js";
+import { IconButton } from "./IconButton.js";
 
 const navIcons = {
   bookmark: Bookmark,
@@ -18,14 +21,25 @@ const navIcons = {
   clock: Clock3,
   history: History,
   trash: Trash2,
+} satisfies Record<NavigationIcon, LucideIcon>;
+
+type CollectionColorStyle = CSSProperties & {
+  "--collection-color": string;
 };
+
+interface SidebarProps {
+  collections: Collection[];
+  navigationItems: NavigationItem[];
+  activeSection: string;
+  onSectionChange: (section: string) => void;
+}
 
 export function Sidebar({
   collections,
   navigationItems,
   activeSection,
   onSectionChange,
-}) {
+}: SidebarProps) {
   return (
     <aside className="sidebar-panel" aria-label="Bookmark navigation">
       <div className="brand-row">
@@ -80,7 +94,11 @@ export function Sidebar({
             >
               <span
                 className="collection-dot"
-                style={{ "--collection-color": collection.color }}
+                style={
+                  {
+                    "--collection-color": collection.color,
+                  } as CollectionColorStyle
+                }
               />
               <span>{collection.name}</span>
               <b>{collection.count}</b>
