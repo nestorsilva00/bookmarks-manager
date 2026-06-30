@@ -161,34 +161,37 @@ export function Sidebar({
                       <CollectionIcon icon={collection.icon} size={14} />
                     </span>
                     <span>{collection.name}</span>
-                    <b>{collection.count}</b>
                   </button>
 
-                  <div className="collection-item-actions">
-                    <IconButton
-                      label={
-                        isProtectedCollection
-                          ? `"${collection.name}" can't be renamed`
-                          : `Edit ${collection.name}`
-                      }
-                      className="small-icon-button collection-action-button"
-                      disabled={isProtectedCollection}
-                      onClick={() => onEditCollection(collection)}
-                    >
-                      <Pencil size={15} />
-                    </IconButton>
-                    <IconButton
-                      label={
-                        isProtectedCollection
-                          ? `"${collection.name}" can't be deleted`
-                          : `Delete ${collection.name}`
-                      }
-                      className="small-icon-button collection-action-button collection-action-button--danger"
-                      disabled={isProtectedCollection}
-                      onClick={() => onDeleteCollection(collection)}
-                    >
-                      <Trash2 size={15} />
-                    </IconButton>
+                  <div className="collection-item-trailing">
+                    <b className="collection-item-count">{collection.count.toLocaleString()}</b>
+
+                    <div className="collection-item-actions">
+                      <IconButton
+                        label={
+                          isProtectedCollection
+                            ? `"${collection.name}" can't be renamed`
+                            : `Edit ${collection.name}`
+                        }
+                        className="small-icon-button collection-action-button"
+                        disabled={isProtectedCollection}
+                        onClick={() => onEditCollection(collection)}
+                      >
+                        <Pencil size={15} />
+                      </IconButton>
+                      <IconButton
+                        label={
+                          isProtectedCollection
+                            ? `"${collection.name}" can't be deleted`
+                            : `Delete ${collection.name}`
+                        }
+                        className="small-icon-button collection-action-button collection-action-button--danger"
+                        disabled={isProtectedCollection}
+                        onClick={() => onDeleteCollection(collection)}
+                      >
+                        <Trash2 size={15} />
+                      </IconButton>
+                    </div>
                   </div>
                 </div>
               );

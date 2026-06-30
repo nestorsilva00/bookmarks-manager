@@ -277,13 +277,15 @@ button {
 }
 
 .collection-row {
-  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
 }
 
 .nav-item,
 .collection-item {
   display: grid;
-  grid-template-columns: 22px minmax(0, 1fr) auto;
   align-items: center;
   gap: 13px;
   width: 100%;
@@ -296,12 +298,20 @@ button {
   text-align: left;
 }
 
+.nav-item {
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+}
+
+.collection-item {
+  grid-template-columns: 22px minmax(0, 1fr);
+}
+
 .nav-item svg {
   color: var(--icon);
 }
 
 .nav-item b,
-.collection-item b {
+.collection-item-count {
   color: var(--text-muted);
   font-size: 12px;
   font-weight: 600;
@@ -385,28 +395,55 @@ button {
 
 .collection-item {
   min-height: 43px;
-  padding-right: 105px;
   color: var(--text-strong);
   border-radius: 8px;
 }
 
+.collection-item-trailing {
+  display: grid;
+  align-items: center;
+  justify-items: end;
+  min-height: 43px;
+}
+
+.collection-item-trailing > * {
+  grid-area: 1 / 1;
+}
+
+.collection-item-count {
+  max-width: 6ch;
+  overflow: hidden;
+  transition: max-width 160ms ease, opacity 160ms ease, transform 160ms ease;
+  white-space: nowrap;
+}
+
 .collection-item-actions {
-  position: absolute;
-  top: 50%;
-  right: 10px;
   display: inline-flex;
   gap: 6px;
+  max-width: 0;
   opacity: 0;
+  overflow: hidden;
   pointer-events: none;
-  transform: translateY(-50%);
-  transition: opacity 160ms ease;
+  transform: translateX(4px);
+  transition: max-width 160ms ease, opacity 160ms ease, transform 160ms ease;
+  white-space: nowrap;
+}
+
+.collection-row.is-active .collection-item-count,
+.collection-row:hover .collection-item-count,
+.collection-row:focus-within .collection-item-count {
+  max-width: 0;
+  opacity: 0;
+  transform: translateX(4px);
 }
 
 .collection-row.is-active .collection-item-actions,
 .collection-row:hover .collection-item-actions,
 .collection-row:focus-within .collection-item-actions {
+  max-width: 76px;
   opacity: 1;
   pointer-events: auto;
+  transform: translateX(0);
 }
 
 .collection-action-button {
@@ -1747,13 +1784,17 @@ button {
     overflow: visible;
   }
 
-  .collection-item {
-    padding-right: 84px;
+  .collection-item-count {
+    max-width: 0;
+    opacity: 0;
+    transform: translateX(4px);
   }
 
   .collection-item-actions {
+    max-width: 66px;
     opacity: 1;
     pointer-events: auto;
+    transform: translateX(0);
   }
 
   .top-actions,
