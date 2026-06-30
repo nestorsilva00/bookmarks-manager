@@ -1,11 +1,11 @@
 import type { Collection, FilterTag, NavigationItem, SeedBookmark } from "../bookmarks/types.js";
 
 export const collections = [
-  { name: "UI Inspiration", count: 120, color: "#2f6fff" },
-  { name: "Development", count: 340, color: "#9b46ff" },
-  { name: "Design Systems", count: 86, color: "#f54fac" },
-  { name: "Productivity", count: 98, color: "#35c878" },
-  { name: "Read Later", count: 55, color: "#ff9f43" },
+  { name: "UI Inspiration", count: 120, color: "#2f6fff", icon: "FaStar" },
+  { name: "Development", count: 340, color: "#9b46ff", icon: "FaCode" },
+  { name: "Design Systems", count: 86, color: "#f54fac", icon: "FaPalette" },
+  { name: "Productivity", count: 98, color: "#35c878", icon: "FaBolt" },
+  { name: "Read Later", count: 55, color: "#ff9f43", icon: "FaClock" },
 ] satisfies Collection[];
 
 export const navigationItems = [

@@ -120,6 +120,8 @@ export function createHttpServer({
         const payload = await readJsonBody<Omit<UpdateCollectionInput, "currentName">>(request);
         sendJson(response, 200, app.bookmarks.updateCollection({
           currentName,
+          color: payload.color,
+          icon: payload.icon,
           name: payload.name,
         }));
         return;

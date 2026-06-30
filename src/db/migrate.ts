@@ -1,5 +1,17 @@
 import type Database from "better-sqlite3";
 
+function hasColumn(
+  sqlite: Database.Database,
+  tableName: string,
+  columnName: string,
+): boolean {
+  const columns = sqlite
+    .prepare(`PRAGMA table_info(${tableName})`)
+    .all() as Array<{ name: string }>;
+
+  return columns.some((column) => column.name === columnName);
+}
+
 export function runMigrations(sqlite: Database.Database): void {
   sqlite.exec(`
     CREATE TABLE IF NOT EXISTS collections (
@@ -42,4 +54,12 @@ export function runMigrations(sqlite: Database.Database): void {
     FROM bookmarks
     GROUP BY collection;
   `);
+
+  if (!hasColumn(sqlite, "collections", "color")) {
+    sqlite.exec("ALTER TABLE collections ADD COLUMN color TEXT");
+  }
+
+  if (!hasColumn(sqlite, "collections", "icon")) {
+    sqlite.exec("ALTER TABLE collections ADD COLUMN icon TEXT");
+  }
 }

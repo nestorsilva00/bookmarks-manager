@@ -1,6 +1,6 @@
 import type { NavigationItem, TagTone } from "./types.js";
 
-const collectionPalette = [
+export const collectionColorPalette = [
   "#2f6fff",
   "#9b46ff",
   "#f54fac",
@@ -18,6 +18,14 @@ const collectionColors: Record<string, string> = {
   "Read Later": "#ff9f43",
 };
 
+const collectionIcons: Record<string, string> = {
+  "UI Inspiration": "FaStar",
+  Development: "FaCode",
+  "Design Systems": "FaPalette",
+  Productivity: "FaBolt",
+  "Read Later": "FaClock",
+};
+
 const tagTones = ["blue", "indigo", "green", "orange", "peach"] satisfies TagTone[];
 
 const preferredTagTones: Record<string, TagTone> = {
@@ -29,7 +37,13 @@ const preferredTagTones: Record<string, TagTone> = {
 };
 
 export function getCollectionColor(collectionName: string, index = 0): string {
-  return collectionColors[collectionName] ?? collectionPalette[index % collectionPalette.length];
+  return collectionColors[collectionName] ?? collectionColorPalette[index % collectionColorPalette.length];
+}
+
+export const defaultCollectionIcon = "FaFolderOpen";
+
+export function getCollectionIcon(collectionName: string): string {
+  return collectionIcons[collectionName] ?? defaultCollectionIcon;
 }
 
 export function getTagTone(tagName: string, index = 0): TagTone {

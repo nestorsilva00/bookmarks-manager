@@ -11,6 +11,8 @@ export function createCollectionRepository(db: Database): CollectionRepository {
     list() {
       return db
         .select({
+          color: collections.color,
+          icon: collections.icon,
           name: collections.name,
           createdAt: collections.createdAt,
         })
@@ -22,6 +24,8 @@ export function createCollectionRepository(db: Database): CollectionRepository {
     findByName(name: string) {
       const collection = db
         .select({
+          color: collections.color,
+          icon: collections.icon,
           name: collections.name,
           createdAt: collections.createdAt,
         })
@@ -35,6 +39,8 @@ export function createCollectionRepository(db: Database): CollectionRepository {
     insert(collection: StoredCollection) {
       db.insert(collections)
         .values({
+          color: collection.color,
+          icon: collection.icon,
           name: collection.name,
           createdAt: collection.createdAt,
         })
@@ -60,15 +66,17 @@ export function createCollectionRepository(db: Database): CollectionRepository {
         .run();
     },
 
-    rename(currentName: string, nextName: string) {
+    update(currentName: string, collection: Pick<StoredCollection, "color" | "icon" | "name">) {
       db.update(collections)
         .set({
-          name: nextName,
+          color: collection.color,
+          icon: collection.icon,
+          name: collection.name,
         })
         .where(eq(collections.name, currentName))
         .run();
 
-      return this.findByName(nextName);
+      return this.findByName(collection.name);
     },
   };
 }

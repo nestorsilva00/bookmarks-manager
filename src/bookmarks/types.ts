@@ -22,11 +22,14 @@ export interface Collection {
   name: string;
   count: number;
   color: string;
+  icon: string;
 }
 
 export interface StoredCollection {
   name: string;
   createdAt: string;
+  color: null | string;
+  icon: null | string;
 }
 
 export interface NavigationItem {
@@ -58,11 +61,15 @@ export interface CreateBookmarkInput {
 
 export interface CreateCollectionInput {
   name: string;
+  color?: string;
+  icon?: string;
 }
 
 export interface UpdateCollectionInput {
   currentName: string;
   name: string;
+  color?: string;
+  icon?: string;
 }
 
 export interface DeleteCollectionResult {
@@ -91,7 +98,10 @@ export interface CollectionRepository {
   insert(collection: StoredCollection): StoredCollection | null;
   ensure(name: string, createdAt?: string): void;
   remove(name: string): void;
-  rename(currentName: string, nextName: string): StoredCollection | null;
+  update(
+    currentName: string,
+    collection: Pick<StoredCollection, "color" | "icon" | "name">,
+  ): StoredCollection | null;
 }
 
 export interface BookmarkService {

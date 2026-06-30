@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import {
   getCollectionColor,
+  getCollectionIcon,
   getTagTone,
   navigationItems,
 } from "./bookmarkMetadata.js";
@@ -40,11 +41,20 @@ function buildCollections(
     }
   }
 
-  return orderedCollectionNames.map((name, index) => ({
-    name,
-    count: collectionCounts.get(name) ?? 0,
-    color: getCollectionColor(name, index),
-  }));
+  const storedCollectionMap = new Map(
+    storedCollections.map((collection) => [collection.name, collection]),
+  );
+
+  return orderedCollectionNames.map((name, index) => {
+    const storedCollection = storedCollectionMap.get(name);
+
+    return {
+      name,
+      count: collectionCounts.get(name) ?? 0,
+      color: storedCollection?.color ?? getCollectionColor(name, index),
+      icon: storedCollection?.icon ?? getCollectionIcon(name),
+    };
+  });
 }
 
 function buildNavigation(bookmarks: Bookmark[]): NavigationItem[] {
@@ -187,6 +197,8 @@ export function createBookmarkService({
       }
 
       const createdCollection = collectionRepository.insert({
+        color: input.color?.trim() || getCollectionColor(name, collectionRepository.list().length),
+        icon: input.icon?.trim() || getCollectionIcon(name),
         name,
         createdAt: new Date().toISOString(),
       });
@@ -204,7 +216,8 @@ export function createBookmarkService({
       return {
         name: createdCollection.name,
         count: 0,
-        color: getCollectionColor(createdCollection.name, collectionIndex),
+        color: createdCollection.color ?? getCollectionColor(createdCollection.name, collectionIndex),
+        icon: createdCollection.icon ?? getCollectionIcon(createdCollection.name),
       };
     },
 
@@ -246,25 +259,44 @@ export function createBookmarkService({
         throw error;
       }
 
-      if (existingCollection.name !== nextName) {
-        const renamedCollection = collectionRepository.rename(existingCollection.name, nextName);
+      const storedCollections = collectionRepository.list();
+      const existingCollectionIndex = storedCollections.findIndex(
+        (collection) => collection.name === existingCollection.name,
+      );
+      const nextColor =
+        input.color?.trim()
+        || existingCollection.color
+        || getCollectionColor(existingCollection.name, existingCollectionIndex);
+      const nextIcon =
+        input.icon?.trim()
+        || existingCollection.icon
+        || getCollectionIcon(existingCollection.name);
 
-        if (!renamedCollection) {
-          const error: ServiceError = new Error("Collection could not be updated.");
-          error.statusCode = 500;
-          throw error;
-        }
+      const updatedCollection = collectionRepository.update(existingCollection.name, {
+        color: nextColor,
+        icon: nextIcon,
+        name: nextName,
+      });
 
-        bookmarkRepository.reassignCollection(existingCollection.name, renamedCollection.name);
+      if (!updatedCollection) {
+        const error: ServiceError = new Error("Collection could not be updated.");
+        error.statusCode = 500;
+        throw error;
       }
 
-      const storedCollections = collectionRepository.list();
-      const collectionIndex = storedCollections.findIndex((collection) => collection.name === nextName);
+      if (existingCollection.name !== updatedCollection.name) {
+        bookmarkRepository.reassignCollection(existingCollection.name, updatedCollection.name);
+      }
+
+      const collectionIndex = collectionRepository
+        .list()
+        .findIndex((collection) => collection.name === nextName);
 
       return {
         name: nextName,
         count: bookmarkRepository.countByCollection(nextName),
-        color: getCollectionColor(nextName, collectionIndex),
+        color: updatedCollection.color ?? getCollectionColor(nextName, collectionIndex),
+        icon: updatedCollection.icon ?? getCollectionIcon(nextName),
       };
     },
 
@@ -306,7 +338,12 @@ export function createBookmarkService({
         reassignedCollection = {
           name: defaultCollectionName,
           count: bookmarkRepository.countByCollection(defaultCollectionName),
-          color: getCollectionColor(defaultCollectionName, collectionIndex),
+          color:
+            storedCollections[collectionIndex]?.color
+            ?? getCollectionColor(defaultCollectionName, collectionIndex),
+          icon:
+            storedCollections[collectionIndex]?.icon
+            ?? getCollectionIcon(defaultCollectionName),
         };
       }
 
