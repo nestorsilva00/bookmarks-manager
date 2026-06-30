@@ -12,6 +12,7 @@ import {
 import { useState, type CSSProperties } from "react";
 
 import type { Collection, NavigationIcon, NavigationItem } from "../bookmarks/types.js";
+import { CollectionIcon } from "./CollectionIcon.js";
 import { IconButton } from "./IconButton.js";
 
 const navIcons = {
@@ -22,7 +23,7 @@ const navIcons = {
   trash: Trash2,
 } satisfies Record<NavigationIcon, LucideIcon>;
 
-type CollectionColorStyle = CSSProperties & {
+type CollectionAppearanceStyle = CSSProperties & {
   "--collection-color": string;
 };
 
@@ -150,13 +151,15 @@ export function Sidebar({
                     aria-pressed={isActive}
                   >
                     <span
-                      className="collection-dot"
+                      className="collection-icon-badge"
                       style={
                         {
                           "--collection-color": collection.color,
-                        } as CollectionColorStyle
+                        } as CollectionAppearanceStyle
                       }
-                    />
+                    >
+                      <CollectionIcon icon={collection.icon} size={14} />
+                    </span>
                     <span>{collection.name}</span>
                     <b>{collection.count}</b>
                   </button>

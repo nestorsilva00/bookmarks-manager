@@ -13,6 +13,7 @@ import type { CSSProperties, PropsWithChildren } from "react";
 
 import type { Collection, FilterTag } from "../bookmarks/types.js";
 import { Chip } from "./Chip.js";
+import { CollectionIcon } from "./CollectionIcon.js";
 import { IconButton } from "./IconButton.js";
 
 export type DateFilter = "any" | "today" | "week" | "month" | "older";
@@ -25,7 +26,7 @@ const benefits: Array<{ label: string; icon: LucideIcon }> = [
   { label: "Local SQLite Library", icon: Database },
 ];
 
-type CollectionColorStyle = CSSProperties & {
+type CollectionAppearanceStyle = CSSProperties & {
   "--collection-color": string;
 };
 
@@ -102,13 +103,15 @@ export function RightRail({
                 onClick={() => onCollectionToggle(collection.name)}
               >
                 <span
-                  className="collection-dot"
+                  className="collection-icon-badge collection-icon-badge--compact"
                   style={
                     {
                       "--collection-color": collection.color,
-                    } as CollectionColorStyle
+                    } as CollectionAppearanceStyle
                   }
-                />
+                >
+                  <CollectionIcon icon={collection.icon} size={12} />
+                </span>
                 <span>{collection.name}</span>
                 <b>{collection.count}</b>
               </button>

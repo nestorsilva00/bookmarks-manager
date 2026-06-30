@@ -385,7 +385,7 @@ button {
 
 .collection-item {
   min-height: 43px;
-  padding-right: 92px;
+  padding-right: 105px;
   color: var(--text-strong);
   border-radius: 8px;
 }
@@ -483,12 +483,29 @@ button {
   box-shadow: var(--elevated-shadow);
 }
 
-.collection-dot {
-  width: 11px;
-  height: 11px;
-  border-radius: 4px;
-  background: var(--collection-color);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--collection-color) 12%, transparent);
+.collection-icon-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  color: var(--collection-color);
+  background: color-mix(in srgb, var(--collection-color) 14%, var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--collection-color) 18%, transparent);
+}
+
+.collection-icon-badge svg {
+  flex-shrink: 0;
+}
+
+.collection-icon-badge--compact {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+}
+
+.compact-list-item {
+  grid-template-columns: 22px minmax(0, 1fr) auto;
 }
 
 .user-card {
@@ -542,7 +559,7 @@ button {
   display: flex;
   align-items: center;
   gap: 13px;
-  width: min(620px, 100%);
+  width: 100%;
   height: 48px;
   padding: 0 20px;
   color: var(--text-muted);
@@ -1427,6 +1444,142 @@ button {
 .bookmark-form {
   display: grid;
   gap: 15px;
+}
+
+.collection-appearance-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.collection-form-field {
+  display: grid;
+  gap: 10px;
+}
+
+.collection-field-label {
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.collection-icon-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.collection-icon-meta {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.collection-icon-meta strong {
+  color: var(--text-strong);
+  font-size: 13px;
+}
+
+.collection-icon-meta span {
+  color: var(--text-soft);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.collection-color-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.collection-color-swatch,
+.collection-custom-color {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.collection-color-swatch {
+  cursor: pointer;
+}
+
+.collection-color-swatch.is-selected,
+.collection-color-swatch:hover,
+.collection-custom-color:hover {
+  border-color: color-mix(in srgb, var(--blue) 40%, var(--line-strong));
+  box-shadow: 0 0 0 3px var(--blue-ring);
+}
+
+.collection-color-swatch-fill,
+.collection-custom-color input {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 999px;
+}
+
+.collection-custom-color {
+  overflow: hidden;
+}
+
+.collection-custom-color input {
+  padding: 0;
+  cursor: pointer;
+  background: transparent;
+}
+
+.collection-preview-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-muted);
+}
+
+.collection-icon-badge--preview {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+.collection-preview-copy {
+  display: grid;
+  gap: 4px;
+}
+
+.collection-preview-copy strong {
+  color: var(--text-strong);
+  font-size: 14px;
+}
+
+.collection-preview-copy span {
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.collection-picker-empty {
+  display: grid;
+  gap: 6px;
+}
+
+.collection-picker-empty strong {
+  color: var(--text-strong);
+  font-size: 15px;
+}
+
+.collection-picker-empty span {
+  color: var(--text-soft);
+  font-size: 13px;
 }
 
 .bookmark-form label {

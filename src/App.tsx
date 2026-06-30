@@ -663,6 +663,8 @@ function App() {
       />
 
       <CreateCollectionDialog
+        initialColor={collectionPendingEdit?.color}
+        initialIcon={collectionPendingEdit?.icon}
         description="Update the collection name across your local library."
         initialName={collectionPendingEdit?.name}
         isOpen={Boolean(collectionPendingEdit)}
@@ -671,7 +673,9 @@ function App() {
         onClose={() => setCollectionPendingEdit(null)}
         onSubmit={(input) =>
           handleEditCollection({
+            color: input.color,
             currentName: collectionPendingEdit?.name ?? "",
+            icon: input.icon,
             name: input.name,
           })
         }
