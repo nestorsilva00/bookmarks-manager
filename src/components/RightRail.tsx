@@ -1,6 +1,5 @@
 import {
   Bookmark,
-  ChevronDown,
   Database,
   Layers3,
   Plus,
@@ -15,6 +14,7 @@ import type { Collection, FilterTag } from "../bookmarks/types.js";
 import { Chip } from "./Chip.js";
 import { CollectionIcon } from "./CollectionIcon.js";
 import { IconButton } from "./IconButton.js";
+import { SelectMenu } from "./SelectMenu.js";
 
 export type DateFilter = "any" | "today" | "week" | "month" | "older";
 export type SourceFilter = "all" | string;
@@ -174,18 +174,18 @@ interface FilterSelectProps {
 
 function FilterSelect({ label, value, options, onChange }: FilterSelectProps) {
   return (
-    <label className="filter-select">
+    <div className="filter-select">
       <span>{label}</span>
-      <span className="filter-select-control">
-        <select value={value} onChange={(event) => onChange(event.target.value)}>
-          {options.map(([optionValue, label]) => (
-            <option key={optionValue} value={optionValue}>
-              {label}
-            </option>
-          ))}
-        </select>
-        <ChevronDown size={16} />
-      </span>
-    </label>
+      <SelectMenu
+        ariaLabel={label}
+        options={options.map(([optionValue, optionLabel]) => ({
+          label: optionLabel,
+          value: optionValue,
+        }))}
+        value={value}
+        variant="filter"
+        onChange={onChange}
+      />
+    </div>
   );
 }

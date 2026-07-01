@@ -1,6 +1,7 @@
-import { ChevronDown, Grid2X2, List } from "lucide-react";
+import { Grid2X2, List } from "lucide-react";
 import type { Collection, FilterTag, ViewMode } from "../bookmarks/types.js";
 import { IconButton } from "./IconButton.js";
+import { SelectMenu } from "./SelectMenu.js";
 
 export type SortMode = "newest" | "oldest" | "title" | "collection";
 
@@ -54,51 +55,43 @@ export function BookmarkToolbar({
         <span>All</span>
       </button>
 
-      <label className="select-control">
-        <select
-          aria-label="Filter by tag"
-          value={selectedTags[0] ?? ""}
-          onChange={(event) => onTagSelect(event.target.value)}
-        >
-          <option value="">Tags</option>
-          {tags.map((tag) => (
-            <option key={tag.label} value={tag.label}>
-              {tag.label}
-            </option>
-          ))}
-        </select>
-        <ChevronDown size={16} />
-      </label>
+      <SelectMenu
+        ariaLabel="Filter by tag"
+        options={[
+          { label: "Tags", value: "" },
+          ...tags.map((tag) => ({
+            label: tag.label,
+            value: tag.label,
+          })),
+        ]}
+        value={selectedTags[0] ?? ""}
+        onChange={onTagSelect}
+      />
 
-      <label className="select-control">
-        <select
-          aria-label="Filter by collection"
-          value={selectedCollections[0] ?? ""}
-          onChange={(event) => onCollectionSelect(event.target.value)}
-        >
-          <option value="">Collections</option>
-          {collections.map((collection) => (
-            <option key={collection.name} value={collection.name}>
-              {collection.name}
-            </option>
-          ))}
-        </select>
-        <ChevronDown size={16} />
-      </label>
+      <SelectMenu
+        ariaLabel="Filter by collection"
+        options={[
+          { label: "Collections", value: "" },
+          ...collections.map((collection) => ({
+            label: collection.name,
+            value: collection.name,
+          })),
+        ]}
+        value={selectedCollections[0] ?? ""}
+        onChange={onCollectionSelect}
+      />
 
-      <label className="select-control">
-        <select
-          aria-label="Sort bookmarks"
-          value={sortMode}
-          onChange={(event) => onSortChange(event.target.value as SortMode)}
-        >
-          <option value="newest">Sort by: Newest</option>
-          <option value="oldest">Sort by: Oldest</option>
-          <option value="title">Sort by: Title</option>
-          <option value="collection">Sort by: Collection</option>
-        </select>
-        <ChevronDown size={16} />
-      </label>
+      <SelectMenu
+        ariaLabel="Sort bookmarks"
+        options={[
+          { label: "Sort by: Newest", value: "newest" },
+          { label: "Sort by: Oldest", value: "oldest" },
+          { label: "Sort by: Title", value: "title" },
+          { label: "Sort by: Collection", value: "collection" },
+        ]}
+        value={sortMode}
+        onChange={(value) => onSortChange(value as SortMode)}
+      />
     </div>
   );
 }
