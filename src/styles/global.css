@@ -200,7 +200,6 @@ button {
 .workspace-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 292px;
-  grid-template-rows: auto minmax(0, 1fr);
   column-gap: 28px;
   align-content: stretch;
   min-height: 0;
@@ -209,6 +208,13 @@ button {
   border-left: 0;
   border-radius: 0;
   overflow: hidden;
+}
+
+.workspace-main {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
 }
 
 .brand-row {
@@ -278,9 +284,48 @@ button {
 
 .collection-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  position: relative;
+  border-radius: 8px;
+  transition: opacity 160ms ease;
+}
+
+.collection-row.is-dragging {
+  opacity: 0.48;
+}
+
+.collection-drag-handle {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 43px;
+  padding: 0;
+  color: var(--text-soft);
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  cursor: grab;
+  opacity: 0.58;
+  touch-action: none;
+  transition: color 160ms ease, opacity 160ms ease, background 160ms ease;
+  user-select: none;
+}
+
+.collection-drag-handle:hover,
+.collection-drag-handle:focus-visible {
+  color: var(--text-strong);
+  background: var(--surface-muted);
+  opacity: 1;
+}
+
+.collection-drag-handle:active {
+  cursor: grabbing;
+}
+
+.collection-drag-handle svg {
+  pointer-events: none;
 }
 
 .nav-item,
@@ -584,7 +629,6 @@ button {
 }
 
 .top-bar {
-  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   justify-content: space-between;

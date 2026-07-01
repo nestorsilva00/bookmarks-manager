@@ -5,6 +5,7 @@ export const collections = sqliteTable("collections", {
   createdAt: text("created_at").notNull(),
   color: text("color"),
   icon: text("icon"),
+  sortOrder: integer("sort_order").notNull().default(0),
 });
 
 export const bookmarks = sqliteTable("bookmarks", {

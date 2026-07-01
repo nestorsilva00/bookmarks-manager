@@ -7,6 +7,7 @@ import type {
   CreateCollectionInput,
   Collection,
   MarklyBridge,
+  ReorderCollectionsInput,
   UpdateCollectionInput,
 } from "../bookmarks/types.js";
 
@@ -64,6 +65,13 @@ function createHttpBookmarksApi(): BookmarksApi {
       );
     },
 
+    reorderCollections(input: ReorderCollectionsInput) {
+      return requestJson<Collection[]>("/api/collections/reorder", {
+        body: JSON.stringify(input),
+        method: "POST",
+      });
+    },
+
     deleteCollection(name: string) {
       return requestJson<DeleteCollectionResult>(
         `/api/collections/${encodeURIComponent(name)}`,
@@ -97,6 +105,10 @@ function createDesktopBookmarksApi(markly: MarklyBridge): BookmarksApi {
 
     updateCollection(input: UpdateCollectionInput) {
       return markly.bookmarks.updateCollection(input);
+    },
+
+    reorderCollections(input: ReorderCollectionsInput) {
+      return markly.bookmarks.reorderCollections(input);
     },
 
     deleteCollection(name: string) {

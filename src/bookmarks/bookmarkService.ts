@@ -17,6 +17,7 @@ import type {
   CreateBookmarkInput,
   FilterTag,
   NavigationItem,
+  ReorderCollectionsInput,
   StoredCollection,
   UpdateCollectionInput,
 } from "./types.js";
@@ -196,11 +197,18 @@ export function createBookmarkService({
         throw error;
       }
 
+      const storedCollections = collectionRepository.list();
+      const nextSortOrder = storedCollections.reduce(
+        (highestSortOrder, collection) => Math.max(highestSortOrder, collection.sortOrder),
+        -1,
+      ) + 1;
+
       const createdCollection = collectionRepository.insert({
-        color: input.color?.trim() || getCollectionColor(name, collectionRepository.list().length),
+        color: input.color?.trim() || getCollectionColor(name, storedCollections.length),
         icon: input.icon?.trim() || getCollectionIcon(name),
         name,
         createdAt: new Date().toISOString(),
+        sortOrder: nextSortOrder,
       });
 
       if (!createdCollection) {
@@ -298,6 +306,37 @@ export function createBookmarkService({
         color: updatedCollection.color ?? getCollectionColor(nextName, collectionIndex),
         icon: updatedCollection.icon ?? getCollectionIcon(nextName),
       };
+    },
+
+    reorderCollections(input: ReorderCollectionsInput): Collection[] {
+      const requestedNames = input.names.map((name) => name.trim());
+      const uniqueNames = new Set(requestedNames);
+      const storedCollections = collectionRepository.list();
+      const storedNames = new Set(storedCollections.map((collection) => collection.name));
+
+      if (requestedNames.length !== storedCollections.length) {
+        const error: ServiceError = new Error("Collection order must include every collection.");
+        error.statusCode = 400;
+        throw error;
+      }
+
+      if (uniqueNames.size !== requestedNames.length) {
+        const error: ServiceError = new Error("Collection order cannot include duplicates.");
+        error.statusCode = 400;
+        throw error;
+      }
+
+      for (const name of requestedNames) {
+        if (!storedNames.has(name)) {
+          const error: ServiceError = new Error(`Collection "${name}" was not found.`);
+          error.statusCode = 404;
+          throw error;
+        }
+      }
+
+      collectionRepository.reorder(requestedNames);
+
+      return buildCollections(bookmarkRepository.list(), collectionRepository.list());
     },
 
     deleteCollection(name: string): DeleteCollectionResult {

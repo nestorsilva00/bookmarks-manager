@@ -4,6 +4,7 @@ import type {
   CreateBookmarkInput,
   CreateCollectionInput,
   MarklyApplication,
+  ReorderCollectionsInput,
   UpdateCollectionInput,
 } from "../bookmarks/types.js";
 import { createApplication } from "../app/createApplication.js";
@@ -112,6 +113,12 @@ export function createHttpServer({
       if (request.method === "POST" && requestUrl.pathname === "/api/collections") {
         const payload = await readJsonBody<CreateCollectionInput>(request);
         sendJson(response, 201, app.bookmarks.createCollection(payload));
+        return;
+      }
+
+      if (request.method === "POST" && requestUrl.pathname === "/api/collections/reorder") {
+        const payload = await readJsonBody<ReorderCollectionsInput>(request);
+        sendJson(response, 200, app.bookmarks.reorderCollections(payload));
         return;
       }
 

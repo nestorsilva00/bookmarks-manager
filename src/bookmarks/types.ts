@@ -30,6 +30,7 @@ export interface StoredCollection {
   createdAt: string;
   color: null | string;
   icon: null | string;
+  sortOrder: number;
 }
 
 export interface NavigationItem {
@@ -72,6 +73,10 @@ export interface UpdateCollectionInput {
   icon?: string;
 }
 
+export interface ReorderCollectionsInput {
+  names: string[];
+}
+
 export interface DeleteCollectionResult {
   deletedName: string;
   movedBookmarkCount: number;
@@ -98,6 +103,7 @@ export interface CollectionRepository {
   insert(collection: StoredCollection): StoredCollection | null;
   ensure(name: string, createdAt?: string): void;
   remove(name: string): void;
+  reorder(names: string[]): void;
   update(
     currentName: string,
     collection: Pick<StoredCollection, "color" | "icon" | "name">,
@@ -110,6 +116,7 @@ export interface BookmarkService {
   createBookmark(input: CreateBookmarkInput): Bookmark;
   createCollection(input: CreateCollectionInput): Collection;
   updateCollection(input: UpdateCollectionInput): Collection;
+  reorderCollections(input: ReorderCollectionsInput): Collection[];
   deleteCollection(name: string): DeleteCollectionResult;
 }
 
@@ -124,6 +131,7 @@ export interface BookmarksApi {
   createBookmark(input: CreateBookmarkInput): Promise<Bookmark>;
   createCollection(input: CreateCollectionInput): Promise<Collection>;
   updateCollection(input: UpdateCollectionInput): Promise<Collection>;
+  reorderCollections(input: ReorderCollectionsInput): Promise<Collection[]>;
   deleteCollection(name: string): Promise<DeleteCollectionResult>;
   toggleFavorite(id: string): Promise<Bookmark>;
 }

@@ -1,3 +1,4 @@
+import { arrayMove } from "@dnd-kit/sortable";
 import { useEffect, useMemo, useState } from "react";
 import { createBookmarksApi } from "./api/bookmarksApi.js";
 import { AddBookmarkDialog } from "./components/AddBookmarkDialog.js";
@@ -54,6 +55,25 @@ function getSourceName(url: string) {
   } catch {
     return url.replace(/^https?:\/\//, "").split("/")[0] || "unknown";
   }
+}
+
+function reorderCollections(
+  collections: Collection[],
+  draggedName: string,
+  targetName: string,
+): Collection[] {
+  if (draggedName === targetName) {
+    return collections;
+  }
+
+  const draggedIndex = collections.findIndex((collection) => collection.name === draggedName);
+  const targetIndex = collections.findIndex((collection) => collection.name === targetName);
+
+  if (draggedIndex < 0 || targetIndex < 0) {
+    return collections;
+  }
+
+  return arrayMove(collections, draggedIndex, targetIndex);
 }
 
 function isWithinDateFilter(bookmark: Bookmark, dateFilter: DateFilter) {
@@ -488,6 +508,46 @@ function App() {
     }
   };
 
+  const handleReorderCollections = async (
+    draggedName: string,
+    targetName: string,
+  ) => {
+    const previousCollections = library.collections;
+    const nextCollections = reorderCollections(
+      previousCollections,
+      draggedName,
+      targetName,
+    );
+
+    if (nextCollections === previousCollections) {
+      return;
+    }
+
+    setLibrary((currentLibrary) => ({
+      ...currentLibrary,
+      collections: nextCollections,
+    }));
+
+    try {
+      const savedCollections = await bookmarksApi.reorderCollections({
+        names: nextCollections.map((collection) => collection.name),
+      });
+
+      setLibrary((currentLibrary) => ({
+        ...currentLibrary,
+        collections: savedCollections,
+      }));
+    } catch (error) {
+      setLibrary((currentLibrary) => ({
+        ...currentLibrary,
+        collections: previousCollections,
+      }));
+      showToast(
+        error instanceof Error ? error.message : "Could not reorder collections.",
+      );
+    }
+  };
+
   const handleDeleteCollection = async (collectionName: string) => {
     try {
       const deleteResult = await bookmarksApi.deleteCollection(collectionName);
@@ -564,73 +624,76 @@ function App() {
           onDeleteCollection={setCollectionPendingDelete}
           onEditCollection={setCollectionPendingEdit}
           onBrandMenu={() => showToast("Markly is running against your local SQLite library.")}
+          onReorderCollections={handleReorderCollections}
           onSectionChange={handleSectionChange}
         />
       </ResizableSidebar>
 
       <div className="workspace-card">
-        <TopBar
-          query={query}
-          themeMode={themeMode}
-          onAddBookmark={() => {
-            setDefaultCollection("Read Later");
-            setIsAddDialogOpen(true);
-          }}
-          onImportBookmarks={handleImportBookmarks}
-          onQueryChange={setQuery}
-          onShareCollection={handleShareVisibleBookmarks}
-          onThemeToggle={() =>
-            setThemeMode((currentTheme) => (currentTheme === "light" ? "dark" : "light"))
-          }
-        />
+        <div className="workspace-main">
+          <TopBar
+            query={query}
+            themeMode={themeMode}
+            onAddBookmark={() => {
+              setDefaultCollection("Read Later");
+              setIsAddDialogOpen(true);
+            }}
+            onImportBookmarks={handleImportBookmarks}
+            onQueryChange={setQuery}
+            onShareCollection={handleShareVisibleBookmarks}
+            onThemeToggle={() =>
+              setThemeMode((currentTheme) => (currentTheme === "light" ? "dark" : "light"))
+            }
+          />
 
-        <main className="main-content">
-          <div className="content-title-row">
-            <div>
-              <h1>{activeSection}</h1>
-              <p>
-                {isLoading
-                  ? "Loading bookmarks..."
-                  : `${displayCount.toLocaleString()} bookmarks`}
-              </p>
+          <main className="main-content">
+            <div className="content-title-row">
+              <div>
+                <h1>{activeSection}</h1>
+                <p>
+                  {isLoading
+                    ? "Loading bookmarks..."
+                    : `${displayCount.toLocaleString()} bookmarks`}
+                </p>
+              </div>
+
+              <BookmarkToolbar
+                collections={collections}
+                selectedCollections={selectedCollections}
+                selectedTags={selectedTags}
+                sortMode={sortMode}
+                tags={filterTags}
+                viewMode={viewMode}
+                onClearFilters={handleClearFilters}
+                onCollectionSelect={handleCollectionFilter}
+                onSortChange={setSortMode}
+                onTagSelect={handleTagFilter}
+                onViewModeChange={setViewMode}
+              />
             </div>
 
-            <BookmarkToolbar
-              collections={collections}
-              selectedCollections={selectedCollections}
-              selectedTags={selectedTags}
-              sortMode={sortMode}
-              tags={filterTags}
-              viewMode={viewMode}
-              onClearFilters={handleClearFilters}
-              onCollectionSelect={handleCollectionFilter}
-              onSortChange={setSortMode}
-              onTagSelect={handleTagFilter}
-              onViewModeChange={setViewMode}
-            />
-          </div>
-
-          <div className="bookmarks-scroll-region">
-            {isLoading ? (
-              <section className="app-status">
-                <h2>Loading local library</h2>
-                <p>Opening your SQLite bookmark database.</p>
-              </section>
-            ) : errorMessage ? (
-              <section className="app-status" role="alert">
-                <h2>Could not connect to your local library</h2>
-                <p>{errorMessage}</p>
-              </section>
-            ) : (
-              <BookmarkGrid
-                bookmarks={visibleBookmarks}
-                onMoreActions={handleCardMoreActions}
-                viewMode={viewMode}
-                onFavoriteToggle={handleFavoriteToggle}
-              />
-            )}
-          </div>
-        </main>
+            <div className="bookmarks-scroll-region">
+              {isLoading ? (
+                <section className="app-status">
+                  <h2>Loading local library</h2>
+                  <p>Opening your SQLite bookmark database.</p>
+                </section>
+              ) : errorMessage ? (
+                <section className="app-status" role="alert">
+                  <h2>Could not connect to your local library</h2>
+                  <p>{errorMessage}</p>
+                </section>
+              ) : (
+                <BookmarkGrid
+                  bookmarks={visibleBookmarks}
+                  onMoreActions={handleCardMoreActions}
+                  viewMode={viewMode}
+                  onFavoriteToggle={handleFavoriteToggle}
+                />
+              )}
+            </div>
+          </main>
+        </div>
 
         <RightRail
           collections={collections}

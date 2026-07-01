@@ -55,6 +55,13 @@ function registerIpcHandlers(): void {
     }),
   );
 
+  ipcMain.handle("collections:reorder", (_event, input: unknown) =>
+    requestJson("/api/collections/reorder", {
+      body: JSON.stringify(input),
+      method: "POST",
+    }),
+  );
+
   ipcMain.handle("collections:delete", (_event, name: string) =>
     requestJson(`/api/collections/${encodeURIComponent(name)}`, {
       method: "DELETE",

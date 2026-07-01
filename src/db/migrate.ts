@@ -1,4 +1,5 @@
 import type Database from "better-sqlite3";
+import { getCollectionColor, getCollectionIcon } from "../bookmarks/bookmarkMetadata.js";
 
 function hasColumn(
   sqlite: Database.Database,
@@ -16,7 +17,8 @@ export function runMigrations(sqlite: Database.Database): void {
   sqlite.exec(`
     CREATE TABLE IF NOT EXISTS collections (
       name TEXT PRIMARY KEY,
-      created_at TEXT NOT NULL
+      created_at TEXT NOT NULL,
+      sort_order INTEGER NOT NULL DEFAULT 0
     );
 
     CREATE TABLE IF NOT EXISTS bookmarks (
@@ -61,5 +63,59 @@ export function runMigrations(sqlite: Database.Database): void {
 
   if (!hasColumn(sqlite, "collections", "icon")) {
     sqlite.exec("ALTER TABLE collections ADD COLUMN icon TEXT");
+  }
+
+  if (!hasColumn(sqlite, "collections", "sort_order")) {
+    sqlite.exec("ALTER TABLE collections ADD COLUMN sort_order INTEGER");
+  }
+
+  const collectionsNeedingOrder = sqlite
+    .prepare(
+      `
+        SELECT name
+        FROM collections
+        WHERE sort_order IS NULL OR sort_order = 0
+        ORDER BY created_at, name
+      `,
+    )
+    .all() as Array<{ name: string }>;
+
+  const updateSortOrder = sqlite.prepare(
+    "UPDATE collections SET sort_order = ? WHERE name = ?",
+  );
+
+  for (const [index, collection] of collectionsNeedingOrder.entries()) {
+    updateSortOrder.run(index, collection.name);
+  }
+
+  const storedCollections = sqlite
+    .prepare(
+      `
+        SELECT name, color, icon, sort_order AS sortOrder
+        FROM collections
+        ORDER BY sort_order, created_at, name
+      `,
+    )
+    .all() as Array<{
+      color: null | string;
+      icon: null | string;
+      name: string;
+      sortOrder: number;
+    }>;
+
+  const updateCollectionAppearance = sqlite.prepare(
+    "UPDATE collections SET color = ?, icon = ? WHERE name = ?",
+  );
+
+  for (const [index, collection] of storedCollections.entries()) {
+    const resolvedColor = collection.color ?? getCollectionColor(collection.name, index);
+    const resolvedIcon = collection.icon ?? getCollectionIcon(collection.name);
+
+    if (
+      resolvedColor !== collection.color
+      || resolvedIcon !== collection.icon
+    ) {
+      updateCollectionAppearance.run(resolvedColor, resolvedIcon, collection.name);
+    }
   }
 }
