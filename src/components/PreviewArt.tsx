@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+
 const previewCopy: Record<string, { title: string; detail: string }> = {
   ux: {
     title: "Designing delightful user experiences",
@@ -38,23 +40,45 @@ const previewCopy: Record<string, { title: string; detail: string }> = {
 };
 
 interface PreviewArtProps {
+  imageUrl?: string | null;
   variant: string;
 }
 
-export function PreviewArt({ variant }: PreviewArtProps) {
+export function PreviewArt({ imageUrl, variant }: PreviewArtProps) {
+  const [hasImageError, setHasImageError] = useState(false);
   const copy = previewCopy[variant] ?? previewCopy.ux;
+  const resolvedImageUrl = imageUrl && !hasImageError ? imageUrl : null;
+
+  useEffect(() => {
+    setHasImageError(false);
+  }, [imageUrl]);
 
   return (
-    <div className={`preview-art preview-art--${variant}`} aria-hidden="true">
-      <div className="preview-copy">
-        <strong>{copy.title}</strong>
-        <span>{copy.detail}</span>
-      </div>
-      <div className="preview-shapes">
-        <span />
-        <span />
-        <span />
-      </div>
+    <div
+      className={`preview-art preview-art--${variant} ${resolvedImageUrl ? "preview-art--image" : ""}`}
+      aria-hidden="true"
+    >
+      {resolvedImageUrl ? (
+        <img
+          className="preview-art-image"
+          src={resolvedImageUrl}
+          alt=""
+          loading="lazy"
+          onError={() => setHasImageError(true)}
+        />
+      ) : (
+        <>
+          <div className="preview-copy">
+            <strong>{copy.title}</strong>
+            <span>{copy.detail}</span>
+          </div>
+          <div className="preview-shapes">
+            <span />
+            <span />
+            <span />
+          </div>
+        </>
+      )}
     </div>
   );
 }

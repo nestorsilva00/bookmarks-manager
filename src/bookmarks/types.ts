@@ -22,12 +22,15 @@ export interface Bookmark {
   collection: string;
   tags: string[];
   preview: string;
+  imageUrl: string | null;
   isFavorite: boolean;
   createdAt: string;
   updatedAt: string;
 }
 
-export type SeedBookmark = Omit<Bookmark, "createdAt" | "updatedAt">;
+export type SeedBookmark = Omit<Bookmark, "createdAt" | "imageUrl" | "updatedAt"> & {
+  imageUrl?: string | null;
+};
 
 export interface Collection {
   name: string;
@@ -67,6 +70,7 @@ export interface CreateBookmarkInput {
   title?: string;
   collection?: string;
   preview?: string;
+  imageUrl?: string | null;
   isFavorite?: boolean;
   tags?: string[];
 }
@@ -94,6 +98,11 @@ export interface DeleteCollectionResult {
   reassignedCollection: Collection | null;
 }
 
+export interface DeleteBookmarkResult {
+  deletedId: string;
+  deletedTitle: string;
+}
+
 export interface BookmarkListOptions {
   query?: string;
 }
@@ -104,6 +113,7 @@ export interface BookmarkRepository {
   list(options?: BookmarkListOptions): Bookmark[];
   findById(id: string): Bookmark | null;
   insert(bookmark: Bookmark): Bookmark | null;
+  remove(id: string): Bookmark | null;
   reassignCollection(currentName: string, nextName: string): number;
   setFavorite(id: string, isFavorite: boolean): Bookmark | null;
 }
@@ -124,7 +134,8 @@ export interface CollectionRepository {
 export interface BookmarkService {
   getLibrary(options?: BookmarkListOptions): BookmarkLibrary;
   toggleFavorite(id: string): Bookmark;
-  createBookmark(input: CreateBookmarkInput): Bookmark;
+  createBookmark(input: CreateBookmarkInput): Promise<Bookmark>;
+  deleteBookmark(id: string): DeleteBookmarkResult;
   createCollection(input: CreateCollectionInput): Collection;
   updateCollection(input: UpdateCollectionInput): Collection;
   reorderCollections(input: ReorderCollectionsInput): Collection[];
@@ -141,6 +152,7 @@ export interface MarklyApplication {
 export interface BookmarksApi {
   getLibrary(): Promise<BookmarkLibrary>;
   createBookmark(input: CreateBookmarkInput): Promise<Bookmark>;
+  deleteBookmark(id: string): Promise<DeleteBookmarkResult>;
   createCollection(input: CreateCollectionInput): Promise<Collection>;
   updateCollection(input: UpdateCollectionInput): Promise<Collection>;
   reorderCollections(input: ReorderCollectionsInput): Promise<Collection[]>;

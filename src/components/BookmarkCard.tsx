@@ -1,4 +1,4 @@
-import { MoreVertical, Star } from "lucide-react";
+import { MoreVertical, Star, Trash2 } from "lucide-react";
 import type { Bookmark, TagTone } from "../bookmarks/types.js";
 import { Chip } from "./Chip.js";
 import { IconButton } from "./IconButton.js";
@@ -14,18 +14,20 @@ const collectionTones: Record<string, TagTone> = {
 
 interface BookmarkCardProps {
   bookmark: Bookmark;
+  onDelete: (bookmark: Bookmark) => void | Promise<void>;
   onFavoriteToggle: (bookmarkId: string) => void | Promise<void>;
   onMoreActions: (bookmark: Bookmark) => void | Promise<void>;
 }
 
 export function BookmarkCard({
   bookmark,
+  onDelete,
   onFavoriteToggle,
   onMoreActions,
 }: BookmarkCardProps) {
   return (
     <article className="bookmark-card">
-      <PreviewArt variant={bookmark.preview} />
+      <PreviewArt imageUrl={bookmark.imageUrl} variant={bookmark.preview} />
 
       <div className="bookmark-card-body">
         <div className="bookmark-card-heading">
@@ -48,17 +50,26 @@ export function BookmarkCard({
           <Chip tone={collectionTones[bookmark.collection] ?? "blue"}>
             {bookmark.collection}
           </Chip>
-          <IconButton
-            label={
-              bookmark.isFavorite
-                ? `Remove ${bookmark.title} from favorites`
-                : `Add ${bookmark.title} to favorites`
-            }
-            className={`favorite-button ${bookmark.isFavorite ? "is-favorite" : ""}`}
-            onClick={() => onFavoriteToggle(bookmark.id)}
-          >
-            <Star size={18} fill={bookmark.isFavorite ? "currentColor" : "none"} />
-          </IconButton>
+          <div className="bookmark-card-actions">
+            <IconButton
+              label={
+                bookmark.isFavorite
+                  ? `Remove ${bookmark.title} from favorites`
+                  : `Add ${bookmark.title} to favorites`
+              }
+              className={`favorite-button ${bookmark.isFavorite ? "is-favorite" : ""}`}
+              onClick={() => onFavoriteToggle(bookmark.id)}
+            >
+              <Star size={18} fill={bookmark.isFavorite ? "currentColor" : "none"} />
+            </IconButton>
+            <IconButton
+              label={`Delete ${bookmark.title}`}
+              className="bookmark-delete-button"
+              onClick={() => onDelete(bookmark)}
+            >
+              <Trash2 size={18} />
+            </IconButton>
+          </div>
         </div>
       </div>
     </article>

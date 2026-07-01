@@ -41,6 +41,12 @@ function registerIpcHandlers(): void {
     }),
   );
 
+  ipcMain.handle("bookmarks:delete", (_event, id: string) =>
+    requestJson(`/api/bookmarks/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    }),
+  );
+
   ipcMain.handle("collections:create", (_event, input: unknown) =>
     requestJson("/api/collections", {
       body: JSON.stringify(input),

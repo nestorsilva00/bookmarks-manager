@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld("markly", {
   },
   bookmarks: {
     createBookmark: (input: unknown) => ipcRenderer.invoke("bookmarks:create", input),
+    deleteBookmark: (id: string) => ipcRenderer.invoke("bookmarks:delete", id),
     createCollection: (input: unknown) => ipcRenderer.invoke("collections:create", input),
     updateCollection: (input: unknown) => ipcRenderer.invoke("collections:update", input),
     reorderCollections: (input: unknown) => ipcRenderer.invoke("collections:reorder", input),

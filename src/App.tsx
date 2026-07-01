@@ -5,6 +5,7 @@ import { AddBookmarkDialog } from "./components/AddBookmarkDialog.js";
 import { BookmarkGrid } from "./components/BookmarkGrid.js";
 import { BookmarkToolbar, type SortMode } from "./components/BookmarkToolbar.js";
 import { CreateCollectionDialog } from "./components/CreateCollectionDialog.js";
+import { DeleteBookmarkDialog } from "./components/DeleteBookmarkDialog.js";
 import { DeleteCollectionDialog } from "./components/DeleteCollectionDialog.js";
 import { LlmSettingsPage } from "./components/LlmSettingsPage.js";
 import { ResizableSidebar } from "./components/ResizableSidebar.js";
@@ -151,6 +152,7 @@ function App() {
   const [defaultCollection, setDefaultCollection] = useState("Read Later");
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isCreateCollectionDialogOpen, setIsCreateCollectionDialogOpen] = useState(false);
+  const [bookmarkPendingDelete, setBookmarkPendingDelete] = useState<Bookmark | null>(null);
   const [collectionPendingDelete, setCollectionPendingDelete] = useState<Collection | null>(null);
   const [collectionPendingEdit, setCollectionPendingEdit] = useState<Collection | null>(null);
   const [query, setQuery] = useState("");
@@ -484,6 +486,19 @@ function App() {
     }
   };
 
+  const handleDeleteBookmark = async (bookmarkId: string) => {
+    try {
+      const deleteResult = await bookmarksApi.deleteBookmark(bookmarkId);
+      await reloadLibrary();
+      setBookmarkPendingDelete(null);
+      showToast(`Deleted "${deleteResult.deletedTitle}".`);
+    } catch (error) {
+      showToast(
+        error instanceof Error ? error.message : "Could not delete bookmark.",
+      );
+    }
+  };
+
   const handleCreateCollection = async (input: CreateCollectionInput) => {
     try {
       const createdCollection = await bookmarksApi.createCollection(input);
@@ -747,6 +762,7 @@ function App() {
               ) : (
                 <BookmarkGrid
                   bookmarks={visibleBookmarks}
+                  onDelete={setBookmarkPendingDelete}
                   onMoreActions={handleCardMoreActions}
                   viewMode={viewMode}
                   onFavoriteToggle={handleFavoriteToggle}
@@ -813,6 +829,13 @@ function App() {
         isOpen={Boolean(collectionPendingDelete)}
         onClose={() => setCollectionPendingDelete(null)}
         onConfirm={handleDeleteCollection}
+      />
+
+      <DeleteBookmarkDialog
+        bookmark={bookmarkPendingDelete}
+        isOpen={Boolean(bookmarkPendingDelete)}
+        onClose={() => setBookmarkPendingDelete(null)}
+        onConfirm={handleDeleteBookmark}
       />
 
       {toastMessage ? (

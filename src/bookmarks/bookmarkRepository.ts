@@ -12,6 +12,7 @@ interface BookmarkRow {
   url: string;
   collection: string;
   preview: string;
+  imageUrl: string | null;
   isFavorite: boolean;
   createdAt: string;
   updatedAt: string;
@@ -29,6 +30,7 @@ function hydrateBookmarks(rows: BookmarkRow[]): Bookmark[] {
         url: row.url,
         collection: row.collection,
         preview: row.preview,
+        imageUrl: row.imageUrl,
         isFavorite: Boolean(row.isFavorite),
         createdAt: row.createdAt,
         updatedAt: row.updatedAt,
@@ -51,6 +53,7 @@ export function createBookmarkRepository(db: Database): BookmarkRepository {
     url: bookmarks.url,
     collection: bookmarks.collection,
     preview: bookmarks.preview,
+    imageUrl: bookmarks.imageUrl,
     isFavorite: bookmarks.isFavorite,
     createdAt: bookmarks.createdAt,
     updatedAt: bookmarks.updatedAt,
@@ -116,6 +119,7 @@ export function createBookmarkRepository(db: Database): BookmarkRepository {
           url: bookmark.url,
           collection: bookmark.collection,
           preview: bookmark.preview ?? "default",
+          imageUrl: bookmark.imageUrl ?? null,
           isFavorite: Boolean(bookmark.isFavorite),
           createdAt: bookmark.createdAt,
           updatedAt: bookmark.updatedAt,
@@ -134,6 +138,20 @@ export function createBookmarkRepository(db: Database): BookmarkRepository {
       }
 
       return this.findById(bookmark.id);
+    },
+
+    remove(id: string) {
+      const bookmark = this.findById(id);
+
+      if (!bookmark) {
+        return null;
+      }
+
+      db.delete(bookmarks)
+        .where(eq(bookmarks.id, id))
+        .run();
+
+      return bookmark;
     },
 
     reassignCollection(currentName, nextName) {

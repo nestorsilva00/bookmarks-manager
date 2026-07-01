@@ -28,6 +28,7 @@ export const bookmarks = sqliteTable("bookmarks", {
   url: text("url").notNull(),
   collection: text("collection").notNull(),
   preview: text("preview").notNull().default("default"),
+  imageUrl: text("image_url"),
   isFavorite: integer("is_favorite", { mode: "boolean" }).notNull().default(false),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),

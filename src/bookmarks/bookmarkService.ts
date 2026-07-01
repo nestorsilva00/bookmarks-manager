@@ -5,8 +5,13 @@ import {
   getTagTone,
   navigationItems,
 } from "./bookmarkMetadata.js";
+import {
+  normalizeBookmarkImageUrl,
+  resolveBookmarkImageUrl,
+} from "./bookmarkImageResolver.js";
 import type {
   Bookmark,
+  DeleteBookmarkResult,
   DeleteCollectionResult,
   BookmarkLibrary,
   BookmarkRepository,
@@ -150,7 +155,7 @@ export function createBookmarkService({
       return updatedBookmark;
     },
 
-    createBookmark(input: CreateBookmarkInput): Bookmark {
+    async createBookmark(input: CreateBookmarkInput): Promise<Bookmark> {
       const now = new Date().toISOString();
       const id = randomUUID();
       const requestedCollectionName = input.collection?.trim() || defaultCollectionName;
@@ -159,12 +164,17 @@ export function createBookmarkService({
 
       collectionRepository.ensure(collectionName, now);
 
+      const imageUrl =
+        normalizeBookmarkImageUrl(input.imageUrl)
+        ?? await resolveBookmarkImageUrl(input.url);
+
       const createdBookmark = bookmarkRepository.insert({
         id,
         title: input.title?.trim() || input.url,
         url: input.url,
         collection: collectionName,
         preview: input.preview || "default",
+        imageUrl,
         isFavorite: Boolean(input.isFavorite),
         tags: input.tags?.length ? input.tags : [defaultCollectionName],
         createdAt: now,
@@ -178,6 +188,29 @@ export function createBookmarkService({
       }
 
       return createdBookmark;
+    },
+
+    deleteBookmark(id: string): DeleteBookmarkResult {
+      const bookmarkId = id.trim();
+
+      if (!bookmarkId) {
+        const error: ServiceError = new Error("Bookmark id is required.");
+        error.statusCode = 400;
+        throw error;
+      }
+
+      const deletedBookmark = bookmarkRepository.remove(bookmarkId);
+
+      if (!deletedBookmark) {
+        const error: ServiceError = new Error(`Bookmark ${bookmarkId} was not found.`);
+        error.statusCode = 404;
+        throw error;
+      }
+
+      return {
+        deletedId: deletedBookmark.id,
+        deletedTitle: deletedBookmark.title,
+      };
     },
 
     createCollection(input: CreateCollectionInput): Collection {

@@ -1,6 +1,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type {
   DeleteCollectionResult,
+  DeleteBookmarkResult,
   CreateBookmarkInput,
   CreateCollectionInput,
   MarklyApplication,
@@ -108,6 +109,7 @@ export function createHttpServer({
       const favoriteMatch = requestUrl.pathname.match(
         /^\/api\/bookmarks\/([^/]+)\/favorite$/,
       );
+      const bookmarkMatch = requestUrl.pathname.match(/^\/api\/bookmarks\/([^/]+)$/);
       const collectionMatch = requestUrl.pathname.match(/^\/api\/collections\/([^/]+)$/);
 
       if (request.method === "POST" && favoriteMatch) {
@@ -116,9 +118,15 @@ export function createHttpServer({
         return;
       }
 
+      if (request.method === "DELETE" && bookmarkMatch) {
+        const id = decodeURIComponent(bookmarkMatch[1]);
+        sendJson(response, 200, app.bookmarks.deleteBookmark(id) satisfies DeleteBookmarkResult);
+        return;
+      }
+
       if (request.method === "POST" && requestUrl.pathname === "/api/bookmarks") {
         const payload = await readJsonBody<CreateBookmarkInput>(request);
-        sendJson(response, 201, app.bookmarks.createBookmark(payload));
+        sendJson(response, 201, await app.bookmarks.createBookmark(payload));
         return;
       }
 

@@ -1,5 +1,6 @@
 import type {
   DeleteCollectionResult,
+  DeleteBookmarkResult,
   Bookmark,
   BookmarkLibrary,
   BookmarksApi,
@@ -64,6 +65,15 @@ function createHttpBookmarksApi(): MarklyClientApi {
       });
     },
 
+    deleteBookmark(id: string) {
+      return requestJson<DeleteBookmarkResult>(
+        `/api/bookmarks/${encodeURIComponent(id)}`,
+        {
+          method: "DELETE",
+        },
+      );
+    },
+
     createCollection(input) {
       return requestJson<Collection>("/api/collections", {
         body: JSON.stringify(input),
@@ -121,6 +131,10 @@ function createDesktopBookmarksApi(markly: MarklyBridge): MarklyClientApi {
 
     createBookmark(input: CreateBookmarkInput) {
       return markly.bookmarks.createBookmark(input);
+    },
+
+    deleteBookmark(id: string) {
+      return markly.bookmarks.deleteBookmark(id);
     },
 
     createCollection(input: CreateCollectionInput) {

@@ -22,6 +22,7 @@ export function seedBookmarks({
 
     bookmarkRepository.insert({
       ...bookmark,
+      imageUrl: (bookmark as { imageUrl?: string | null }).imageUrl ?? null,
       createdAt,
       updatedAt: createdAt,
     });

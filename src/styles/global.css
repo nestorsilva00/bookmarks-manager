@@ -1029,6 +1029,19 @@ button {
   isolation: isolate;
 }
 
+.preview-art--image {
+  padding: 0;
+  background: var(--surface-muted);
+}
+
+.preview-art-image {
+  display: block;
+  width: 100%;
+  min-height: 160px;
+  height: 100%;
+  object-fit: cover;
+}
+
 .preview-copy {
   position: relative;
   z-index: 2;
@@ -1329,8 +1342,18 @@ button {
   min-height: 40px;
 }
 
+.bookmark-card-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
 .favorite-button.is-favorite {
   color: #f4a900;
+}
+
+.bookmark-delete-button:hover {
+  color: #c54848;
 }
 
 .chip {
@@ -1968,6 +1991,33 @@ button {
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
+}
+
+.delete-bookmark-summary {
+  display: grid;
+  gap: 7px;
+  margin-top: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-muted);
+}
+
+.delete-bookmark-summary strong,
+.delete-bookmark-summary span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.delete-bookmark-summary strong {
+  color: var(--text-strong);
+}
+
+.delete-bookmark-summary span {
+  color: var(--text-muted);
+  font-size: 13px;
 }
 
 .destructive-button {
