@@ -14,4 +14,8 @@ contextBridge.exposeInMainWorld("markly", {
     getLibrary: () => ipcRenderer.invoke("bookmarks:get-library"),
     toggleFavorite: (id: string) => ipcRenderer.invoke("bookmarks:toggle-favorite", id),
   },
+  llmSettings: {
+    getLlmSettings: () => ipcRenderer.invoke("llm-settings:get"),
+    updateLlmSettings: (input: unknown) => ipcRenderer.invoke("llm-settings:update", input),
+  },
 });

@@ -74,6 +74,15 @@ function registerIpcHandlers(): void {
     }),
   );
 
+  ipcMain.handle("llm-settings:get", () => requestJson("/api/settings/llm"));
+
+  ipcMain.handle("llm-settings:update", (_event, input: unknown) =>
+    requestJson("/api/settings/llm", {
+      body: JSON.stringify(input),
+      method: "PUT",
+    }),
+  );
+
   ipcMain.handle("app:get-info", async () => ({
     ...(await requestJson<{ ok: boolean; dbPath: string }>("/api/health")),
     platform: process.platform,

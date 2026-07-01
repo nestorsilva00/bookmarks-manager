@@ -22,6 +22,7 @@ import {
   History,
   Pencil,
   Plus,
+  Settings,
   Star,
   Trash2,
   type LucideIcon,
@@ -37,6 +38,7 @@ const navIcons = {
   star: Star,
   clock: Clock3,
   history: History,
+  settings: Settings,
   trash: Trash2,
 } satisfies Record<NavigationIcon, LucideIcon>;
 

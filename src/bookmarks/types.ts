@@ -1,8 +1,19 @@
+import type {
+  LlmSettingsApi,
+  LlmSettingsService,
+} from "../llm/types.js";
+
 export type ViewMode = "grid" | "list";
 
 export type TagTone = "blue" | "indigo" | "green" | "orange" | "peach";
 
-export type NavigationIcon = "bookmark" | "star" | "clock" | "history" | "trash";
+export type NavigationIcon =
+  | "bookmark"
+  | "star"
+  | "clock"
+  | "history"
+  | "trash"
+  | "settings";
 
 export interface Bookmark {
   id: string;
@@ -122,6 +133,7 @@ export interface BookmarkService {
 
 export interface MarklyApplication {
   bookmarks: BookmarkService;
+  llmSettings: LlmSettingsService;
   dbPath: string;
   close(): void;
 }
@@ -136,10 +148,13 @@ export interface BookmarksApi {
   toggleFavorite(id: string): Promise<Bookmark>;
 }
 
+export interface MarklyClientApi extends BookmarksApi, LlmSettingsApi {}
+
 export interface MarklyBridge {
   platform: "desktop";
   app: {
     getInfo(): Promise<{ ok: boolean; dbPath: string; platform: string }>;
   };
   bookmarks: BookmarksApi;
+  llmSettings: LlmSettingsApi;
 }

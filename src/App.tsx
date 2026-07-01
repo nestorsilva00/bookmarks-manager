@@ -6,6 +6,7 @@ import { BookmarkGrid } from "./components/BookmarkGrid.js";
 import { BookmarkToolbar, type SortMode } from "./components/BookmarkToolbar.js";
 import { CreateCollectionDialog } from "./components/CreateCollectionDialog.js";
 import { DeleteCollectionDialog } from "./components/DeleteCollectionDialog.js";
+import { LlmSettingsPage } from "./components/LlmSettingsPage.js";
 import { ResizableSidebar } from "./components/ResizableSidebar.js";
 import { RightRail, type DateFilter, type SourceFilter } from "./components/RightRail.js";
 import { Sidebar } from "./components/Sidebar.js";
@@ -19,6 +20,10 @@ import type {
   UpdateCollectionInput,
   ViewMode,
 } from "./bookmarks/types.js";
+import type {
+  LlmSettings,
+  UpdateLlmSettingsInput,
+} from "./llm/types.js";
 
 const emptyLibrary: BookmarkLibrary = {
   bookmarks: [],
@@ -153,9 +158,11 @@ function App() {
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [sortMode, setSortMode] = useState<SortMode>("newest");
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>("all");
+  const [llmSettings, setLlmSettings] = useState<LlmSettings | null>(null);
   const [toastMessage, setToastMessage] = useState("");
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [isLoading, setIsLoading] = useState(true);
+  const [isSettingsLoading, setIsSettingsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
@@ -196,7 +203,39 @@ function App() {
     window.localStorage.setItem(themeStorageKey, themeMode);
   }, [themeMode]);
 
+  useEffect(() => {
+    let isCurrent = true;
+
+    async function loadLlmSettings() {
+      try {
+        setIsSettingsLoading(true);
+        const nextSettings = await bookmarksApi.getLlmSettings();
+
+        if (isCurrent) {
+          setLlmSettings(nextSettings);
+        }
+      } catch (error) {
+        if (isCurrent) {
+          showToast(
+            error instanceof Error ? error.message : "Could not load settings.",
+          );
+        }
+      } finally {
+        if (isCurrent) {
+          setIsSettingsLoading(false);
+        }
+      }
+    }
+
+    loadLlmSettings();
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [bookmarksApi]);
+
   const { bookmarks, collections, filterTags, navigationItems } = library;
+  const isSettingsSection = activeSection === "Settings";
 
   const sourceOptions = useMemo(
     () => [...new Set(bookmarks.map((bookmark) => getSourceName(bookmark.url)))].sort(),
@@ -613,6 +652,18 @@ function App() {
     }
   };
 
+  const handleUpdateLlmSettings = async (input: UpdateLlmSettingsInput) => {
+    try {
+      const nextSettings = await bookmarksApi.updateLlmSettings(input);
+      setLlmSettings(nextSettings);
+      showToast("Settings saved.");
+    } catch (error) {
+      showToast(
+        error instanceof Error ? error.message : "Could not save settings.",
+      );
+    }
+  };
+
   return (
     <div className="app-page">
       <ResizableSidebar>
@@ -629,51 +680,61 @@ function App() {
         />
       </ResizableSidebar>
 
-      <div className="workspace-card">
-        <div className="workspace-main">
-          <TopBar
-            query={query}
-            themeMode={themeMode}
-            onAddBookmark={() => {
-              setDefaultCollection("Read Later");
-              setIsAddDialogOpen(true);
-            }}
-            onImportBookmarks={handleImportBookmarks}
-            onQueryChange={setQuery}
-            onShareCollection={handleShareVisibleBookmarks}
-            onThemeToggle={() =>
-              setThemeMode((currentTheme) => (currentTheme === "light" ? "dark" : "light"))
-            }
-          />
+      <div className={`workspace-card ${isSettingsSection ? "workspace-card--single-column" : ""}`}>
+        <div className={`workspace-main ${isSettingsSection ? "workspace-main--full" : ""}`}>
+          {!isSettingsSection ? (
+            <TopBar
+              query={query}
+              themeMode={themeMode}
+              onAddBookmark={() => {
+                setDefaultCollection("Read Later");
+                setIsAddDialogOpen(true);
+              }}
+              onImportBookmarks={handleImportBookmarks}
+              onQueryChange={setQuery}
+              onShareCollection={handleShareVisibleBookmarks}
+              onThemeToggle={() =>
+                setThemeMode((currentTheme) => (currentTheme === "light" ? "dark" : "light"))
+              }
+            />
+          ) : null}
 
-          <main className="main-content">
-            <div className="content-title-row">
-              <div>
-                <h1>{activeSection}</h1>
-                <p>
-                  {isLoading
-                    ? "Loading bookmarks..."
-                    : `${displayCount.toLocaleString()} bookmarks`}
-                </p>
+          <main className={`main-content ${isSettingsSection ? "main-content--full" : ""}`}>
+            {!isSettingsSection ? (
+              <div className="content-title-row">
+                <div>
+                  <h1>{activeSection}</h1>
+                  <p>
+                    {isLoading
+                      ? "Loading bookmarks..."
+                      : `${displayCount.toLocaleString()} bookmarks`}
+                  </p>
+                </div>
+
+                <BookmarkToolbar
+                  collections={collections}
+                  selectedCollections={selectedCollections}
+                  selectedTags={selectedTags}
+                  sortMode={sortMode}
+                  tags={filterTags}
+                  viewMode={viewMode}
+                  onClearFilters={handleClearFilters}
+                  onCollectionSelect={handleCollectionFilter}
+                  onSortChange={setSortMode}
+                  onTagSelect={handleTagFilter}
+                  onViewModeChange={setViewMode}
+                />
               </div>
+            ) : null}
 
-              <BookmarkToolbar
-                collections={collections}
-                selectedCollections={selectedCollections}
-                selectedTags={selectedTags}
-                sortMode={sortMode}
-                tags={filterTags}
-                viewMode={viewMode}
-                onClearFilters={handleClearFilters}
-                onCollectionSelect={handleCollectionFilter}
-                onSortChange={setSortMode}
-                onTagSelect={handleTagFilter}
-                onViewModeChange={setViewMode}
-              />
-            </div>
-
-            <div className="bookmarks-scroll-region">
-              {isLoading ? (
+            <div className={isSettingsSection ? "settings-scroll-region" : "bookmarks-scroll-region"}>
+              {isSettingsSection ? (
+                <LlmSettingsPage
+                  isLoading={isSettingsLoading}
+                  settings={llmSettings}
+                  onSubmit={handleUpdateLlmSettings}
+                />
+              ) : isLoading ? (
                 <section className="app-status">
                   <h2>Loading local library</h2>
                   <p>Opening your SQLite bookmark database.</p>
@@ -695,20 +756,22 @@ function App() {
           </main>
         </div>
 
-        <RightRail
-          collections={collections}
-          dateFilter={dateFilter}
-          selectedCollections={selectedCollections}
-          selectedTags={selectedTags}
-          sourceFilter={sourceFilter}
-          sourceOptions={sourceOptions}
-          tags={filterTags}
-          onClearFilters={handleClearFilters}
-          onCollectionToggle={handleCollectionToggle}
-          onDateFilterChange={setDateFilter}
-          onSourceFilterChange={setSourceFilter}
-          onTagToggle={handleTagToggle}
-        />
+        {!isSettingsSection ? (
+          <RightRail
+            collections={collections}
+            dateFilter={dateFilter}
+            selectedCollections={selectedCollections}
+            selectedTags={selectedTags}
+            sourceFilter={sourceFilter}
+            sourceOptions={sourceOptions}
+            tags={filterTags}
+            onClearFilters={handleClearFilters}
+            onCollectionToggle={handleCollectionToggle}
+            onDateFilterChange={setDateFilter}
+            onSourceFilterChange={setSourceFilter}
+            onTagToggle={handleTagToggle}
+          />
+        ) : null}
       </div>
 
       <AddBookmarkDialog

@@ -8,12 +8,13 @@ import type {
   UpdateCollectionInput,
 } from "../bookmarks/types.js";
 import { createApplication } from "../app/createApplication.js";
+import type { UpdateLlmSettingsInput } from "../llm/types.js";
 
 const jsonHeaders = {
   "Content-Type": "application/json",
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "Content-Type",
-  "Access-Control-Allow-Methods": "GET,POST,PATCH,DELETE,OPTIONS",
+  "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS",
 };
 
 function sendJson(response: ServerResponse, statusCode: number, payload: unknown): void {
@@ -90,6 +91,17 @@ export function createHttpServer({
 
       if (request.method === "GET" && requestUrl.pathname === "/api/library") {
         sendJson(response, 200, app.bookmarks.getLibrary());
+        return;
+      }
+
+      if (request.method === "GET" && requestUrl.pathname === "/api/settings/llm") {
+        sendJson(response, 200, app.llmSettings.getSettings());
+        return;
+      }
+
+      if (request.method === "PUT" && requestUrl.pathname === "/api/settings/llm") {
+        const payload = await readJsonBody<UpdateLlmSettingsInput>(request);
+        sendJson(response, 200, app.llmSettings.updateSettings(payload));
         return;
       }
 

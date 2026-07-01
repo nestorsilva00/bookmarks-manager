@@ -6,10 +6,15 @@ import type {
   CreateBookmarkInput,
   CreateCollectionInput,
   Collection,
+  MarklyClientApi,
   MarklyBridge,
   ReorderCollectionsInput,
   UpdateCollectionInput,
 } from "../bookmarks/types.js";
+import type {
+  LlmSettings,
+  UpdateLlmSettingsInput,
+} from "../llm/types.js";
 
 const DEFAULT_API_BASE_URL = "http://127.0.0.1:3333";
 
@@ -35,10 +40,21 @@ async function requestJson<T>(path: string, options: RequestInit = {}): Promise<
   return payload as T;
 }
 
-function createHttpBookmarksApi(): BookmarksApi {
+function createHttpBookmarksApi(): MarklyClientApi {
   return {
     getLibrary() {
       return requestJson<BookmarkLibrary>("/api/library");
+    },
+
+    getLlmSettings() {
+      return requestJson<LlmSettings>("/api/settings/llm");
+    },
+
+    updateLlmSettings(input: UpdateLlmSettingsInput) {
+      return requestJson<LlmSettings>("/api/settings/llm", {
+        body: JSON.stringify(input),
+        method: "PUT",
+      });
     },
 
     createBookmark(input) {
@@ -89,10 +105,18 @@ function createHttpBookmarksApi(): BookmarksApi {
   };
 }
 
-function createDesktopBookmarksApi(markly: MarklyBridge): BookmarksApi {
+function createDesktopBookmarksApi(markly: MarklyBridge): MarklyClientApi {
   return {
     getLibrary() {
       return markly.bookmarks.getLibrary();
+    },
+
+    getLlmSettings() {
+      return markly.llmSettings.getLlmSettings();
+    },
+
+    updateLlmSettings(input: UpdateLlmSettingsInput) {
+      return markly.llmSettings.updateLlmSettings(input);
     },
 
     createBookmark(input: CreateBookmarkInput) {
@@ -121,7 +145,7 @@ function createDesktopBookmarksApi(markly: MarklyBridge): BookmarksApi {
   };
 }
 
-export function createBookmarksApi(): BookmarksApi {
+export function createBookmarksApi(): MarklyClientApi {
   if (window.markly?.bookmarks) {
     return createDesktopBookmarksApi(window.markly);
   }

@@ -32,6 +32,20 @@ export function runMigrations(sqlite: Database.Database): void {
       updated_at TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS llm_settings (
+      id TEXT PRIMARY KEY,
+      enabled INTEGER NOT NULL DEFAULT 0,
+      provider TEXT NOT NULL DEFAULT 'openai',
+      openai_api_key TEXT,
+      openai_base_url TEXT NOT NULL DEFAULT 'https://api.openai.com/v1',
+      openai_model TEXT NOT NULL DEFAULT '',
+      openai_organization TEXT NOT NULL DEFAULT '',
+      openai_project TEXT NOT NULL DEFAULT '',
+      ollama_base_url TEXT NOT NULL DEFAULT 'http://127.0.0.1:11434',
+      ollama_model TEXT NOT NULL DEFAULT '',
+      updated_at TEXT
+    );
+
     CREATE TABLE IF NOT EXISTS bookmark_tags (
       bookmark_id TEXT NOT NULL,
       tag TEXT NOT NULL,
@@ -55,6 +69,29 @@ export function runMigrations(sqlite: Database.Database): void {
     SELECT collection, MIN(created_at)
     FROM bookmarks
     GROUP BY collection;
+
+    INSERT OR IGNORE INTO llm_settings (
+      id,
+      enabled,
+      provider,
+      openai_base_url,
+      openai_model,
+      openai_organization,
+      openai_project,
+      ollama_base_url,
+      ollama_model
+    )
+    VALUES (
+      'default',
+      0,
+      'openai',
+      'https://api.openai.com/v1',
+      '',
+      '',
+      '',
+      'http://127.0.0.1:11434',
+      ''
+    );
   `);
 
   if (!hasColumn(sqlite, "collections", "color")) {

@@ -5,6 +5,8 @@ import { createBookmarkService } from "../bookmarks/bookmarkService.js";
 import { seedBookmarks } from "../bookmarks/seedBookmarks.js";
 import { createDatabase } from "../db/client.js";
 import { runMigrations } from "../db/migrate.js";
+import { createLlmSettingsRepository } from "../llm/llmSettingsRepository.js";
+import { createLlmSettingsService } from "../llm/llmSettingsService.js";
 
 interface CreateApplicationOptions {
   dbPath?: string;
@@ -19,6 +21,7 @@ export function createApplication({
 
   const collectionRepository = createCollectionRepository(database.db);
   const bookmarkRepository = createBookmarkRepository(database.db);
+  const llmSettingsRepository = createLlmSettingsRepository(database.db);
   seedBookmarks({
     bookmarkRepository,
     collectionRepository,
@@ -29,6 +32,7 @@ export function createApplication({
       bookmarkRepository,
       collectionRepository,
     }),
+    llmSettings: createLlmSettingsService(llmSettingsRepository),
     dbPath: database.dbPath,
     close: database.close,
   };

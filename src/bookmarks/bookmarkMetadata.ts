@@ -56,4 +56,5 @@ export const navigationItems = [
   { label: "Recently Added", icon: "clock" },
   { label: "Recently Used", icon: "history" },
   { label: "Trash", icon: "trash" },
+  { label: "Settings", icon: "settings" },
 ] satisfies NavigationItem[];
